@@ -11,6 +11,7 @@ class EspStatus {
   final RfidStatus? rfid;
   final PumpStatus? pump;
   final PumpStatus? pump2;
+  final FeederStatus? feeder;
   final AutoCycleStatus? autoCycle;
 
   EspStatus({
@@ -26,10 +27,26 @@ class EspStatus {
     this.rfid,
     this.pump,
     this.pump2,
+    this.feeder,
     this.autoCycle,
   });
 
   factory EspStatus.fromJson(Map<String, dynamic> json) {
+    // Parse feeder if explicitly present or fallback to pump2 / feeder channel
+    FeederStatus? feederObj;
+    if (json['feeder'] != null) {
+      feederObj = FeederStatus.fromJson(json['feeder'] as Map<String, dynamic>);
+    } else if (json['pump2'] != null) {
+      final p2 = json['pump2'] as Map<String, dynamic>;
+      feederObj = FeederStatus(
+        active: p2['active'] ?? false,
+        direction: p2['direction'] ?? 'fwd',
+        speed: p2['speed'] ?? 0,
+        pwm: p2['pwm'] ?? 0,
+        timer: p2['timer'] != null ? TimerInfo.fromJson(p2['timer'] as Map<String, dynamic>) : null,
+      );
+    }
+
     return EspStatus(
       ip: json['ip'] ?? 'N/A',
       ssid: json['ssid'] ?? 'N/A',
@@ -49,6 +66,7 @@ class EspStatus {
       rfid: json['rfid'] != null ? RfidStatus.fromJson(json['rfid'] as Map<String, dynamic>) : null,
       pump: json['pump'] != null ? PumpStatus.fromJson(json['pump'] as Map<String, dynamic>) : null,
       pump2: json['pump2'] != null ? PumpStatus.fromJson(json['pump2'] as Map<String, dynamic>) : null,
+      feeder: feederObj,
       autoCycle: json['autocycle'] != null ? AutoCycleStatus.fromJson(json['autocycle'] as Map<String, dynamic>) : null,
     );
   }
@@ -196,6 +214,32 @@ class PumpStatus {
 
   factory PumpStatus.fromJson(Map<String, dynamic> json) {
     return PumpStatus(
+      active: json['active'] ?? false,
+      direction: json['direction'] ?? 'fwd',
+      speed: json['speed'] ?? 0,
+      pwm: json['pwm'] ?? 0,
+      timer: json['timer'] != null ? TimerInfo.fromJson(json['timer'] as Map<String, dynamic>) : null,
+    );
+  }
+}
+
+class FeederStatus {
+  final bool active;
+  final String direction; // 'fwd' (dispense) or 'rev' (anti-jam jog)
+  final int speed; // 0..100%
+  final int pwm; // 0..1023
+  final TimerInfo? timer;
+
+  FeederStatus({
+    required this.active,
+    required this.direction,
+    required this.speed,
+    required this.pwm,
+    this.timer,
+  });
+
+  factory FeederStatus.fromJson(Map<String, dynamic> json) {
+    return FeederStatus(
       active: json['active'] ?? false,
       direction: json['direction'] ?? 'fwd',
       speed: json['speed'] ?? 0,

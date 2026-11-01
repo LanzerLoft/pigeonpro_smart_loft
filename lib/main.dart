@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'screens/main_navigation_screen.dart';
+import 'screens/auth/smart_loft_auth_gate.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,7 +39,7 @@ class PigeonProApp extends StatelessWidget {
         useMaterial3: true,
         fontFamilyFallback: const ['Roboto', 'sans-serif', 'Segoe UI'],
       ),
-      home: const MainNavigationScreen(),
+      home: const SmartLoftAuthGate(),
     );
   }
 }

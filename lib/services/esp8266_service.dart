@@ -325,4 +325,37 @@ class Esp8266Service {
       return false;
     }
   }
+
+  // Control Pigeon Feeder (L298N 3V Gear Motor) (GET /api/feeder?state=1&speed=50&dir=fwd)
+  Future<bool> setFeederState(String baseUrl, bool state, int speed, {String direction = 'fwd'}) async {
+    try {
+      final stateVal = state ? 1 : 0;
+      // First try /api/feeder, fall back to /api/pump2
+      final response = await http
+          .get(Uri.parse('$baseUrl/api/feeder?state=$stateVal&speed=$speed&dir=$direction'))
+          .timeout(const Duration(seconds: 3));
+      if (response.statusCode == 200) return true;
+      return setPump2State(baseUrl, state, speed, direction: direction);
+    } catch (e) {
+      return setPump2State(baseUrl, state, speed, direction: direction);
+    }
+  }
+
+  // Dispense Feed with Countdown Timer (GET /api/feeder/timer?duration=6&target=0&speed=50&dir=fwd)
+  Future<bool> dispenseFeed(String baseUrl, int durationSec, int speed, {String direction = 'fwd'}) async {
+    try {
+      final response = await http
+          .get(Uri.parse('$baseUrl/api/feeder/timer?duration=$durationSec&target=0&speed=$speed&dir=$direction'))
+          .timeout(const Duration(seconds: 3));
+      if (response.statusCode == 200) return true;
+      return setPump2Timer(baseUrl, durationSec, false, speed: speed, direction: direction);
+    } catch (e) {
+      return setPump2Timer(baseUrl, durationSec, false, speed: speed, direction: direction);
+    }
+  }
+
+  // Stop Feeder Immediately (GET /api/feeder?state=0)
+  Future<bool> stopFeeder(String baseUrl) async {
+    return setFeederState(baseUrl, false, 0);
+  }
 }

@@ -10,7 +10,9 @@ import 'relay_detail_screen.dart';
 import 'cctv_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({Key? key}) : super(key: key);
+  final String? deviceUrl;
+
+  const DashboardScreen({Key? key, this.deviceUrl}) : super(key: key);
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -39,12 +41,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   @override
+  void didUpdateWidget(DashboardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.deviceUrl != null &&
+        widget.deviceUrl!.isNotEmpty &&
+        widget.deviceUrl != oldWidget.deviceUrl) {
+      _currentDeviceUrl = widget.deviceUrl!;
+      _fetchStatus();
+    }
+  }
+
+  @override
   void dispose() {
     _pollingTimer?.cancel();
     super.dispose();
   }
 
   Future<void> _loadDeviceUrlAndFetch() async {
+    if (widget.deviceUrl != null && widget.deviceUrl!.isNotEmpty) {
+      setState(() {
+        _currentDeviceUrl = widget.deviceUrl!;
+      });
+      _fetchStatus();
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {

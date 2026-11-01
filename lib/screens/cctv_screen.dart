@@ -230,6 +230,7 @@ class _CctvScreenState extends State<CctvScreen> {
             )
           : null,
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_cctv_screen',
         backgroundColor: const Color(0xFF38BDF8),
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text('Add Camera', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
