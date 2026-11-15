@@ -401,7 +401,7 @@ class _SmartLoftAuthScreenState extends State<SmartLoftAuthScreen>
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: Image.asset(
-              'assets/images/clocking_logo.png',
+              'assets/images/pigeonpro_player.png',
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => const Center(
                 child: Icon(
