@@ -5,9 +5,9 @@ class LogSessionWidget extends StatefulWidget {
   final VoidCallback? onLogCleared;
 
   const LogSessionWidget({
-    Key? key,
+    super.key,
     this.onLogCleared,
-  }) : super(key: key);
+  });
 
   @override
   State<LogSessionWidget> createState() => _LogSessionWidgetState();
@@ -79,7 +79,10 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
         if (l.type == 'pump1') return true;
         if (l.type == 'pump') {
           final text = '${l.title} ${l.details}'.toLowerCase();
-          return text.contains('pump #1') || text.contains('pump 1') || text.contains('main drinker') || (!text.contains('pump 2') && !text.contains('pump #2'));
+          return text.contains('pump #1') ||
+              text.contains('pump 1') ||
+              text.contains('main drinker') ||
+              (!text.contains('pump 2') && !text.contains('pump #2'));
         }
         return false;
       }
@@ -87,7 +90,9 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
         if (l.type == 'pump2') return true;
         if (l.type == 'pump') {
           final text = '${l.title} ${l.details}'.toLowerCase();
-          return text.contains('pump #2') || text.contains('pump 2') || text.contains('submersible');
+          return text.contains('pump #2') ||
+              text.contains('pump 2') ||
+              text.contains('submersible');
         }
         return false;
       }
@@ -95,7 +100,8 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
     }).toList();
 
     final int totalItems = filteredLogs.length;
-    final int totalPages = totalItems == 0 ? 1 : (totalItems / _itemsPerPage).ceil();
+    final int totalPages =
+        totalItems == 0 ? 1 : (totalItems / _itemsPerPage).ceil();
 
     if (_currentPage > totalPages) {
       _currentPage = totalPages;
@@ -104,7 +110,8 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
       _currentPage = 1;
     }
 
-    final int startIndex = totalItems == 0 ? 0 : (_currentPage - 1) * _itemsPerPage;
+    final int startIndex =
+        totalItems == 0 ? 0 : (_currentPage - 1) * _itemsPerPage;
     final int endIndex = (startIndex + _itemsPerPage).clamp(0, totalItems);
     final pageLogs = (totalItems == 0 || startIndex >= totalItems)
         ? <LogEntry>[]
@@ -130,7 +137,8 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
                   color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.receipt_long_rounded, color: Color(0xFF38BDF8), size: 18),
+                child: const Icon(Icons.receipt_long_rounded,
+                    color: Color(0xFF38BDF8), size: 18),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -141,21 +149,26 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
                       'Session Operation Logs',
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '$totalItems event(s) logged in session',
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                      style: const TextStyle(
+                          color: Color(0xFF94A3B8), fontSize: 11),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 6),
               IconButton(
-                icon: const Icon(Icons.refresh_rounded, color: Color(0xFF38BDF8), size: 18),
+                icon: const Icon(Icons.refresh_rounded,
+                    color: Color(0xFF38BDF8), size: 18),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 tooltip: 'Refresh Logs',
@@ -164,7 +177,8 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
               if (allLogs.isNotEmpty) ...[
                 const SizedBox(width: 12),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: Color(0xFFEF4444), size: 18),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   tooltip: 'Clear Log Session',
@@ -215,11 +229,15 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
               ),
               child: const Column(
                 children: [
-                  Icon(Icons.history_toggle_off_rounded, color: Color(0xFF64748B), size: 36),
+                  Icon(Icons.history_toggle_off_rounded,
+                      color: Color(0xFF64748B), size: 36),
                   SizedBox(height: 8),
                   Text(
                     'No Session Logs Recorded Yet',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13),
                   ),
                   SizedBox(height: 4),
                   Text(
@@ -294,7 +312,8 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
                               const SizedBox(height: 2),
                               Text(
                                 log.details,
-                                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                                style: const TextStyle(
+                                    color: Color(0xFF94A3B8), fontSize: 11),
                               ),
                             ],
                           ],
@@ -322,7 +341,10 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
                   Expanded(
                     child: Text(
                       'Page $_currentPage of $totalPages ($totalItems items)',
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          color: Color(0xFF94A3B8),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -339,7 +361,10 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
                           child: DropdownButton<int>(
                             value: _itemsPerPage,
                             dropdownColor: const Color(0xFF1E293B),
-                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold),
                             isDense: true,
                             items: const [5, 10, 20, 50].map((count) {
                               return DropdownMenuItem<int>(
@@ -362,7 +387,9 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
                       IconButton(
                         icon: const Icon(Icons.chevron_left_rounded),
                         iconSize: 20,
-                        color: _currentPage > 1 ? const Color(0xFF38BDF8) : const Color(0xFF475569),
+                        color: _currentPage > 1
+                            ? const Color(0xFF38BDF8)
+                            : const Color(0xFF475569),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         tooltip: 'Previous Page',
@@ -378,7 +405,9 @@ class _LogSessionWidgetState extends State<LogSessionWidget> {
                       IconButton(
                         icon: const Icon(Icons.chevron_right_rounded),
                         iconSize: 20,
-                        color: _currentPage < totalPages ? const Color(0xFF38BDF8) : const Color(0xFF475569),
+                        color: _currentPage < totalPages
+                            ? const Color(0xFF38BDF8)
+                            : const Color(0xFF475569),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         tooltip: 'Next Page',

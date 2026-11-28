@@ -7,9 +7,9 @@ class CctvScreen extends StatefulWidget {
   final bool showAppBar;
 
   const CctvScreen({
-    Key? key,
+    super.key,
     this.showAppBar = false,
-  }) : super(key: key);
+  });
 
   @override
   State<CctvScreen> createState() => _CctvScreenState();
@@ -61,7 +61,11 @@ class _CctvScreenState extends State<CctvScreen> {
                 children: [
                   Icon(Icons.videocam, color: Color(0xFF38BDF8)),
                   SizedBox(width: 8),
-                  Text('Add CCTV IP Camera', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text('Add CCTV IP Camera',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold)),
                 ],
               ),
               content: SingleChildScrollView(
@@ -69,29 +73,44 @@ class _CctvScreenState extends State<CctvScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Select Camera Brand Preset:', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
+                    const Text('Select Camera Brand Preset:',
+                        style:
+                            TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
                         color: const Color(0xFF0F172A),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.1)),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: selectedBrand,
                           isExpanded: true,
                           dropdownColor: const Color(0xFF1E293B),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                          items: ['YOOSEE', 'TAPO', 'HIKVISION', 'DAHUA', 'REOLINK', 'GENERIC'].map((b) {
-                            return DropdownMenuItem<String>(value: b, child: Text(b));
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14),
+                          items: [
+                            'YOOSEE',
+                            'TAPO',
+                            'HIKVISION',
+                            'DAHUA',
+                            'REOLINK',
+                            'GENERIC'
+                          ].map((b) {
+                            return DropdownMenuItem<String>(
+                                value: b, child: Text(b));
                           }).toList(),
                           onChanged: (val) {
                             if (val != null) {
                               setModalState(() {
                                 selectedBrand = val;
-                                pathCtrl.text = CctvService.getPresetRtspPath(val);
+                                pathCtrl.text =
+                                    CctvService.getPresetRtspPath(val);
                                 if (val == 'YOOSEE') {
                                   nameCtrl.text = 'Yoosee Camera';
                                   userCtrl.text = 'admin';
@@ -111,25 +130,34 @@ class _CctvScreenState extends State<CctvScreen> {
                         padding: const EdgeInsets.all(10),
                         margin: const EdgeInsets.only(bottom: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                          color:
+                              const Color(0xFFF59E0B).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                          border: Border.all(
+                              color: const Color(0xFFF59E0B)
+                                  .withValues(alpha: 0.4)),
                         ),
                         child: const Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.info_outline, color: Color(0xFFFCD34D), size: 14),
+                                Icon(Icons.info_outline,
+                                    color: Color(0xFFFCD34D), size: 14),
                                 SizedBox(width: 4),
-                                Text('Yoosee Connection Setup:', style: TextStyle(color: Color(0xFFFCD34D), fontSize: 11, fontWeight: FontWeight.bold)),
+                                Text('Yoosee Connection Setup:',
+                                    style: TextStyle(
+                                        color: Color(0xFFFCD34D),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold)),
                               ],
                             ),
                             SizedBox(height: 4),
                             Text(
                               '• Username is always: admin\n'
                               '• Set RTSP password in official Yoosee App ➔ Settings ➔ Security Settings ➔ RTSP / NVR Password.',
-                              style: TextStyle(color: Colors.white, fontSize: 10),
+                              style:
+                                  TextStyle(color: Colors.white, fontSize: 10),
                             ),
                           ],
                         ),
@@ -141,38 +169,50 @@ class _CctvScreenState extends State<CctvScreen> {
                     const SizedBox(height: 10),
                     _buildInput('Username (Default: admin)', userCtrl, 'admin'),
                     const SizedBox(height: 10),
-                    _buildInput('RTSP Password (Set in Yoosee App)', passCtrl, 'Enter RTSP Password', isObscure: true),
+                    _buildInput('RTSP Password (Set in Yoosee App)', passCtrl,
+                        'Enter RTSP Password',
+                        isObscure: true),
                     const SizedBox(height: 10),
-                    _buildInput('RTSP Path (/onvif1 = HD, /onvif2 = SD)', pathCtrl, '/onvif1'),
+                    _buildInput('RTSP Path (/onvif1 = HD, /onvif2 = SD)',
+                        pathCtrl, '/onvif1'),
                   ],
                 ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel', style: TextStyle(color: Color(0xFF94A3B8))),
+                  child: const Text('Cancel',
+                      style: TextStyle(color: Color(0xFF94A3B8))),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF38BDF8)),
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF38BDF8)),
                   onPressed: () {
                     if (ipCtrl.text.isEmpty) return;
 
                     final newCam = CctvCamera(
                       id: DateTime.now().millisecondsSinceEpoch.toString(),
-                      name: nameCtrl.text.trim().isEmpty ? 'Yoosee Camera' : nameCtrl.text.trim(),
+                      name: nameCtrl.text.trim().isEmpty
+                          ? 'Yoosee Camera'
+                          : nameCtrl.text.trim(),
                       ipAddress: ipCtrl.text.trim(),
-                      username: userCtrl.text.trim().isEmpty ? 'admin' : userCtrl.text.trim(),
+                      username: userCtrl.text.trim().isEmpty
+                          ? 'admin'
+                          : userCtrl.text.trim(),
                       password: passCtrl.text,
                       rtspPath: pathCtrl.text.trim(),
                       brand: selectedBrand,
                       isPtzSupported: true,
                     );
 
-                    final newList = List<CctvCamera>.from(_cameras)..add(newCam);
+                    final newList = List<CctvCamera>.from(_cameras)
+                      ..add(newCam);
                     _saveAndRefresh(newList);
                     Navigator.pop(context);
                   },
-                  child: const Text('Add Camera', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  child: const Text('Add Camera',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold)),
                 ),
               ],
             );
@@ -182,11 +222,16 @@ class _CctvScreenState extends State<CctvScreen> {
     );
   }
 
-  Widget _buildInput(String label, TextEditingController ctrl, String hint, {bool isObscure = false}) {
+  Widget _buildInput(String label, TextEditingController ctrl, String hint,
+      {bool isObscure = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600)),
+        Text(label,
+            style: const TextStyle(
+                color: Color(0xFFCBD5E1),
+                fontSize: 12,
+                fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         TextField(
           controller: ctrl,
@@ -197,7 +242,8 @@ class _CctvScreenState extends State<CctvScreen> {
             hintStyle: const TextStyle(color: Color(0xFF64748B)),
             filled: true,
             fillColor: const Color(0xFF0F172A),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
         ),
@@ -217,12 +263,15 @@ class _CctvScreenState extends State<CctvScreen> {
                 children: [
                   Icon(Icons.videocam, color: Color(0xFF38BDF8)),
                   SizedBox(width: 8),
-                  Text('CCTV IP Cameras', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                  Text('CCTV IP Cameras',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
                 ],
               ),
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.add_circle_outline, color: Color(0xFF10B981)),
+                  icon: const Icon(Icons.add_circle_outline,
+                      color: Color(0xFF10B981)),
                   tooltip: 'Add Camera',
                   onPressed: _showAddCameraDialog,
                 ),
@@ -233,11 +282,13 @@ class _CctvScreenState extends State<CctvScreen> {
         heroTag: 'fab_cctv_screen',
         backgroundColor: const Color(0xFF38BDF8),
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text('Add Camera', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        label: const Text('Add Camera',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         onPressed: _showAddCameraDialog,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF38BDF8)))
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF38BDF8)))
           : _cameras.isEmpty
               ? Center(
                   child: Padding(
@@ -248,31 +299,42 @@ class _CctvScreenState extends State<CctvScreen> {
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
+                            color:
+                                const Color(0xFF38BDF8).withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.videocam_outlined, color: Color(0xFF38BDF8), size: 64),
+                          child: const Icon(Icons.videocam_outlined,
+                              color: Color(0xFF38BDF8), size: 64),
                         ),
                         const SizedBox(height: 18),
                         const Text(
                           'No CCTV Cameras Added Yet',
-                          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
                         const Text(
                           'Connect Hikvision, Dahua, Tapo, Reolink or Yoosee ONVIF IP Cameras to stream live video.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                          style:
+                              TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
                         ),
                         const SizedBox(height: 24),
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF38BDF8),
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 12),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
                           ),
                           icon: const Icon(Icons.add, color: Colors.white),
-                          label: const Text('Add CCTV Camera Now', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                          label: const Text('Add CCTV Camera Now',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold)),
                           onPressed: _showAddCameraDialog,
                         ),
                       ],
@@ -287,7 +349,8 @@ class _CctvScreenState extends State<CctvScreen> {
                     return CctvPlayerWidget(
                       camera: cam,
                       onDelete: () {
-                        final newList = List<CctvCamera>.from(_cameras)..removeAt(index);
+                        final newList = List<CctvCamera>.from(_cameras)
+                          ..removeAt(index);
                         _saveAndRefresh(newList);
                       },
                     );

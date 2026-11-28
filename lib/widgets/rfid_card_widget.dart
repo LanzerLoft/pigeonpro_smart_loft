@@ -7,10 +7,10 @@ class RfidCardWidget extends StatelessWidget {
   final VoidCallback? onClearScan;
 
   const RfidCardWidget({
-    Key? key,
+    super.key,
     required this.rfidStatus,
     this.onClearScan,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +56,8 @@ class RfidCardWidget extends StatelessWidget {
                         color: const Color(0xFFA855F7).withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.nfc, color: Color(0xFFA855F7), size: 20),
+                      child: const Icon(Icons.nfc,
+                          color: Color(0xFFA855F7), size: 20),
                     ),
                     const SizedBox(width: 10),
                     const Expanded(
@@ -75,7 +76,8 @@ class RfidCardWidget extends StatelessWidget {
               ),
               // Status Badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: hasTag
                       ? const Color(0xFF10B981).withValues(alpha: 0.2)
@@ -93,13 +95,17 @@ class RfidCardWidget extends StatelessWidget {
                     Icon(
                       Icons.fiber_manual_record,
                       size: 8,
-                      color: hasTag ? const Color(0xFF10B981) : const Color(0xFFA855F7),
+                      color: hasTag
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFFA855F7),
                     ),
                     const SizedBox(width: 5),
                     Text(
                       hasTag ? 'TAG DETECTED' : 'READY TO SCAN',
                       style: TextStyle(
-                        color: hasTag ? const Color(0xFF6EE7B7) : const Color(0xFFC084FC),
+                        color: hasTag
+                            ? const Color(0xFF6EE7B7)
+                            : const Color(0xFFC084FC),
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -128,13 +134,18 @@ class RfidCardWidget extends StatelessWidget {
                     children: [
                       const Text(
                         'TAG ID (HEX)',
-                        style: TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            color: Color(0xFF64748B),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         tagHex,
                         style: TextStyle(
-                          color: hasTag ? const Color(0xFFC084FC) : const Color(0xFF94A3B8),
+                          color: hasTag
+                              ? const Color(0xFFC084FC)
+                              : const Color(0xFF94A3B8),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -144,14 +155,16 @@ class RfidCardWidget extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         'DEC: $tagDec',
-                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                        style: const TextStyle(
+                            color: Color(0xFF94A3B8), fontSize: 12),
                       ),
                     ],
                   ),
                 ),
                 if (hasTag)
                   IconButton(
-                    icon: const Icon(Icons.copy, color: Color(0xFF38BDF8), size: 20),
+                    icon: const Icon(Icons.copy,
+                        color: Color(0xFF38BDF8), size: 20),
                     tooltip: 'Copy Tag ID',
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: tagHex));
@@ -180,7 +193,8 @@ class RfidCardWidget extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     hasTag ? 'Scanned ${secondsAgo}s ago' : 'No recent scans',
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                    style:
+                        const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                   ),
                 ],
               ),
@@ -188,7 +202,10 @@ class RfidCardWidget extends StatelessWidget {
                 children: [
                   Text(
                     'Total Scans: $scans',
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold),
                   ),
                   if (hasTag && onClearScan != null) ...[
                     const SizedBox(width: 12),
@@ -196,12 +213,18 @@ class RfidCardWidget extends StatelessWidget {
                       onTap: onClearScan,
                       borderRadius: BorderRadius.circular(8),
                       child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         child: Row(
                           children: [
-                            Icon(Icons.clear, color: Color(0xFFEF4444), size: 14),
+                            Icon(Icons.clear,
+                                color: Color(0xFFEF4444), size: 14),
                             SizedBox(width: 2),
-                            Text('Clear', style: TextStyle(color: Color(0xFFEF4444), fontSize: 11, fontWeight: FontWeight.bold)),
+                            Text('Clear',
+                                style: TextStyle(
+                                    color: Color(0xFFEF4444),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),

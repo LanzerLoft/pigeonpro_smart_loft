@@ -14,14 +14,14 @@ class RelayDetailScreen extends StatefulWidget {
   final String deviceUrl;
 
   const RelayDetailScreen({
-    Key? key,
+    super.key,
     required this.channel,
     required this.defaultLabel,
     required this.isOn,
     required this.timerInfo,
     required this.inchingInfo,
     required this.deviceUrl,
-  }) : super(key: key);
+  });
 
   @override
   State<RelayDetailScreen> createState() => _RelayDetailScreenState();
@@ -46,7 +46,15 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
   bool _inchingEnabled = false;
   int _inchingSec = 2;
 
-  final List<String> _dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  final List<String> _dayNames = [
+    'Sun',
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat'
+  ];
 
   @override
   void initState() {
@@ -80,12 +88,16 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
     }
 
     // Load Multiple Scheduled Tasks
-    final jsonString = prefs.getString('multiple_schedules_ch_${widget.channel}');
+    final jsonString =
+        prefs.getString('multiple_schedules_ch_${widget.channel}');
     if (jsonString != null && jsonString.isNotEmpty && mounted) {
       try {
         final List<dynamic> decoded = jsonDecode(jsonString);
         setState(() {
-          _schedules = decoded.map((item) => ScheduledTask.fromJson(item as Map<String, dynamic>)).toList();
+          _schedules = decoded
+              .map((item) =>
+                  ScheduledTask.fromJson(item as Map<String, dynamic>))
+              .toList();
         });
       } catch (e) {
         // Failed to decode schedules
@@ -96,7 +108,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
   Future<void> _saveSchedules() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = jsonEncode(_schedules.map((s) => s.toJson()).toList());
-    await prefs.setString('multiple_schedules_ch_${widget.channel}', jsonString);
+    await prefs.setString(
+        'multiple_schedules_ch_${widget.channel}', jsonString);
     _syncClosestScheduleToBoard();
   }
 
@@ -117,7 +130,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
           nextTask = task;
         }
       } else if (task.scheduleType == 'WEEKLY') {
-        int targetSec = _calculateNextRecurringSeconds(task.hour, task.minute, task.recurringDays);
+        int targetSec = _calculateNextRecurringSeconds(
+            task.hour, task.minute, task.recurringDays);
         if (targetSec > 0 && targetSec < minSeconds) {
           minSeconds = targetSec;
           nextTask = task;
@@ -126,7 +140,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
     }
 
     if (nextTask != null && minSeconds < 99999999) {
-      await _apiService.setTimer(widget.deviceUrl, widget.channel, minSeconds, nextTask.targetState);
+      await _apiService.setTimer(
+          widget.deviceUrl, widget.channel, minSeconds, nextTask.targetState);
     }
   }
 
@@ -140,7 +155,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
         int daysAhead = dayIdx - currentDayIndex;
         if (daysAhead < 0) daysAhead += 7;
 
-        var targetDate = DateTime(now.year, now.month, now.day + daysAhead, hour, minute);
+        var targetDate =
+            DateTime(now.year, now.month, now.day + daysAhead, hour, minute);
 
         if (targetDate.isBefore(now) || targetDate.isAtSameMomentAs(now)) {
           targetDate = targetDate.add(const Duration(days: 7));
@@ -163,7 +179,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
         _customLabel = newLabel;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Channel ${widget.channel} renamed to "$newLabel"')),
+        SnackBar(
+            content: Text('Channel ${widget.channel} renamed to "$newLabel"')),
       );
     }
   }
@@ -181,7 +198,9 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
     String tempType = existingTask?.scheduleType ?? 'ONCE';
     bool tempTargetState = existingTask?.targetState ?? true;
     DateTime? tempDateTime = existingTask?.targetDateTime;
-    TimeOfDay? tempTime = existingTask != null ? TimeOfDay(hour: existingTask.hour, minute: existingTask.minute) : TimeOfDay.now();
+    TimeOfDay? tempTime = existingTask != null
+        ? TimeOfDay(hour: existingTask.hour, minute: existingTask.minute)
+        : TimeOfDay.now();
     List<bool> tempDays = existingTask != null
         ? List.from(existingTask.recurringDays)
         : [false, false, false, false, false, false, false];
@@ -212,11 +231,17 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          existingTask == null ? 'Add New Schedule' : 'Edit Schedule',
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          existingTask == null
+                              ? 'Add New Schedule'
+                              : 'Edit Schedule',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close, color: Color(0xFF94A3B8)),
+                          icon:
+                              const Icon(Icons.close, color: Color(0xFF94A3B8)),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
@@ -227,15 +252,23 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                     // Schedule Mode Switcher (Once vs Weekly)
                     Row(
                       children: [
-                        const Text('Type:', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w600)),
+                        const Text('Type:',
+                            style: TextStyle(
+                                color: Color(0xFFCBD5E1),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600)),
                         const SizedBox(width: 12),
                         ChoiceChip(
                           label: const Text('Once'),
                           selected: tempType == 'ONCE',
                           selectedColor: const Color(0xFF38BDF8),
                           backgroundColor: const Color(0xFF334155),
-                          labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
-                          onSelected: (val) => setModalState(() => tempType = 'ONCE'),
+                          labelStyle: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12),
+                          onSelected: (val) =>
+                              setModalState(() => tempType = 'ONCE'),
                         ),
                         const SizedBox(width: 8),
                         ChoiceChip(
@@ -243,8 +276,12 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                           selected: tempType == 'WEEKLY',
                           selectedColor: const Color(0xFF38BDF8),
                           backgroundColor: const Color(0xFF334155),
-                          labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
-                          onSelected: (val) => setModalState(() => tempType = 'WEEKLY'),
+                          labelStyle: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12),
+                          onSelected: (val) =>
+                              setModalState(() => tempType = 'WEEKLY'),
                         ),
                       ],
                     ),
@@ -254,15 +291,23 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                     // Target Action (Auto ON vs Auto OFF)
                     Row(
                       children: [
-                        const Text('Action:', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w600)),
+                        const Text('Action:',
+                            style: TextStyle(
+                                color: Color(0xFFCBD5E1),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600)),
                         const SizedBox(width: 12),
                         ChoiceChip(
                           label: const Text('Turn ON'),
                           selected: tempTargetState == true,
                           selectedColor: const Color(0xFF10B981),
                           backgroundColor: const Color(0xFF334155),
-                          labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
-                          onSelected: (val) => setModalState(() => tempTargetState = true),
+                          labelStyle: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12),
+                          onSelected: (val) =>
+                              setModalState(() => tempTargetState = true),
                         ),
                         const SizedBox(width: 8),
                         ChoiceChip(
@@ -270,8 +315,12 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                           selected: tempTargetState == false,
                           selectedColor: const Color(0xFFEF4444),
                           backgroundColor: const Color(0xFF334155),
-                          labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
-                          onSelected: (val) => setModalState(() => tempTargetState = false),
+                          labelStyle: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12),
+                          onSelected: (val) =>
+                              setModalState(() => tempTargetState = false),
                         ),
                       ],
                     ),
@@ -290,11 +339,14 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                           );
                           if (date == null) return;
                           if (!context.mounted) return;
-                          final time = await showTimePicker(context: context, initialTime: tempTime ?? TimeOfDay.now());
+                          final time = await showTimePicker(
+                              context: context,
+                              initialTime: tempTime ?? TimeOfDay.now());
                           if (time == null) return;
 
                           setModalState(() {
-                            tempDateTime = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+                            tempDateTime = DateTime(date.year, date.month,
+                                date.day, time.hour, time.minute);
                             tempTime = time;
                           });
                         },
@@ -303,7 +355,9 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                           decoration: BoxDecoration(
                             color: const Color(0xFF0F172A),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.4)),
+                            border: Border.all(
+                                color: const Color(0xFF38BDF8)
+                                    .withValues(alpha: 0.4)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -312,15 +366,23 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                                 tempDateTime == null
                                     ? 'Tap to select Date & Time'
                                     : '${tempDateTime!.year}-${tempDateTime!.month.toString().padLeft(2, '0')}-${tempDateTime!.day.toString().padLeft(2, '0')} at ${tempTime!.hour.toString().padLeft(2, '0')}:${tempTime!.minute.toString().padLeft(2, '0')}',
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13),
                               ),
-                              const Icon(Icons.calendar_today, color: Color(0xFF38BDF8), size: 18),
+                              const Icon(Icons.calendar_today,
+                                  color: Color(0xFF38BDF8), size: 18),
                             ],
                           ),
                         ),
                       ),
                     ] else ...[
-                      const Text('Repeat Days:', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w600)),
+                      const Text('Repeat Days:',
+                          style: TextStyle(
+                              color: Color(0xFFCBD5E1),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600)),
                       const SizedBox(height: 10),
                       FittedBox(
                         fit: BoxFit.scaleDown,
@@ -328,21 +390,34 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                           children: List.generate(7, (index) {
                             final isSel = tempDays[index];
                             return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 2),
                               child: GestureDetector(
-                                onTap: () => setModalState(() => tempDays[index] = !tempDays[index]),
+                                onTap: () => setModalState(
+                                    () => tempDays[index] = !tempDays[index]),
                                 child: Container(
                                   width: 38,
                                   height: 38,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: isSel ? const Color(0xFF38BDF8) : const Color(0xFF0F172A),
-                                    border: Border.all(color: isSel ? const Color(0xFF38BDF8) : Colors.white.withValues(alpha: 0.15)),
+                                    color: isSel
+                                        ? const Color(0xFF38BDF8)
+                                        : const Color(0xFF0F172A),
+                                    border: Border.all(
+                                        color: isSel
+                                            ? const Color(0xFF38BDF8)
+                                            : Colors.white
+                                                .withValues(alpha: 0.15)),
                                   ),
                                   child: Center(
                                     child: Text(
                                       _dayNames[index],
-                                      style: TextStyle(color: isSel ? Colors.white : const Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                          color: isSel
+                                              ? Colors.white
+                                              : const Color(0xFF94A3B8),
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold),
                                     ),
                                   ),
                                 ),
@@ -354,15 +429,21 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                       const SizedBox(height: 14),
                       InkWell(
                         onTap: () async {
-                          final time = await showTimePicker(context: context, initialTime: tempTime ?? TimeOfDay.now());
-                          if (time != null) setModalState(() => tempTime = time);
+                          final time = await showTimePicker(
+                              context: context,
+                              initialTime: tempTime ?? TimeOfDay.now());
+                          if (time != null) {
+                            setModalState(() => tempTime = time);
+                          }
                         },
                         child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: const Color(0xFF0F172A),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.4)),
+                            border: Border.all(
+                                color: const Color(0xFF38BDF8)
+                                    .withValues(alpha: 0.4)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -371,9 +452,13 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                                 tempTime == null
                                     ? 'Select Time'
                                     : 'At ${tempTime!.hour.toString().padLeft(2, '0')}:${tempTime!.minute.toString().padLeft(2, '0')}',
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13),
                               ),
-                              const Icon(Icons.access_time, color: Color(0xFF38BDF8), size: 18),
+                              const Icon(Icons.access_time,
+                                  color: Color(0xFF38BDF8), size: 18),
                             ],
                           ),
                         ),
@@ -388,19 +473,33 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF10B981),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
                         icon: const Icon(Icons.check, color: Colors.white),
                         label: Text(
-                          existingTask == null ? 'Save Schedule' : 'Update Schedule',
-                          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                          existingTask == null
+                              ? 'Save Schedule'
+                              : 'Update Schedule',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold),
                         ),
                         onPressed: () {
-                          if (tempType == 'ONCE' && tempDateTime == null) return;
-                          if (tempType == 'WEEKLY' && (!tempDays.contains(true) || tempTime == null)) return;
+                          if (tempType == 'ONCE' && tempDateTime == null) {
+                            return;
+                          }
+                          if (tempType == 'WEEKLY' &&
+                              (!tempDays.contains(true) || tempTime == null)) {
+                            return;
+                          }
 
                           final task = ScheduledTask(
-                            id: existingTask?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                            id: existingTask?.id ??
+                                DateTime.now()
+                                    .millisecondsSinceEpoch
+                                    .toString(),
                             channel: widget.channel,
                             scheduleType: tempType,
                             targetDateTime: tempDateTime,
@@ -413,7 +512,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
 
                           setState(() {
                             if (existingTask != null) {
-                              final index = _schedules.indexWhere((s) => s.id == existingTask.id);
+                              final index = _schedules
+                                  .indexWhere((s) => s.id == existingTask.id);
                               if (index != -1) _schedules[index] = task;
                             } else {
                               _schedules.add(task);
@@ -441,7 +541,11 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1E293B),
-          title: const Text('Delete Schedule?', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+          title: const Text('Delete Schedule?',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold)),
           content: Text(
             'Are you sure you want to delete this schedule?\n\n'
             '${task.targetState ? "AUTO ON" : "AUTO OFF"} • ${_getScheduleSubtitle(task)}',
@@ -450,10 +554,12 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: Color(0xFF94A3B8))),
+              child: const Text('Cancel',
+                  style: TextStyle(color: Color(0xFF94A3B8))),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFEF4444)),
               onPressed: () {
                 Navigator.pop(context);
                 setState(() {
@@ -464,7 +570,9 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                   const SnackBar(content: Text('Schedule deleted')),
                 );
               },
-              child: const Text('Delete', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: const Text('Delete',
+                  style: TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -473,7 +581,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
   }
 
   Future<void> _applyCustomTimer() async {
-    final totalSec = (_timerHours * 3600) + (_timerMinutes * 60) + _timerSeconds;
+    final totalSec =
+        (_timerHours * 3600) + (_timerMinutes * 60) + _timerSeconds;
     if (totalSec <= 0) return;
 
     final success = await _apiService.setTimer(
@@ -504,7 +613,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
   }
 
   String _getScheduleSubtitle(ScheduledTask task) {
-    final timeStr = '${task.hour.toString().padLeft(2, '0')}:${task.minute.toString().padLeft(2, '0')}';
+    final timeStr =
+        '${task.hour.toString().padLeft(2, '0')}:${task.minute.toString().padLeft(2, '0')}';
     if (task.scheduleType == 'ONCE' && task.targetDateTime != null) {
       final dt = task.targetDateTime!;
       return 'Single: ${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} at $timeStr';
@@ -524,7 +634,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF1E293B),
         elevation: 0,
-        title: Text(_customLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: Text(_customLabel,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit, color: Color(0xFF38BDF8)),
@@ -535,7 +646,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                 builder: (context) {
                   return AlertDialog(
                     backgroundColor: const Color(0xFF1E293B),
-                    title: const Text('Rename Channel', style: TextStyle(color: Colors.white, fontSize: 16)),
+                    title: const Text('Rename Channel',
+                        style: TextStyle(color: Colors.white, fontSize: 16)),
                     content: TextField(
                       controller: _labelCtrl,
                       style: const TextStyle(color: Colors.white),
@@ -543,21 +655,25 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                         hintText: 'Enter new channel name',
                         filled: true,
                         fillColor: const Color(0xFF0F172A),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Cancel', style: TextStyle(color: Color(0xFF94A3B8))),
+                        child: const Text('Cancel',
+                            style: TextStyle(color: Color(0xFF94A3B8))),
                       ),
                       ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF38BDF8)),
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF38BDF8)),
                         onPressed: () {
                           _saveCustomLabel(_labelCtrl.text.trim());
                           Navigator.pop(context);
                         },
-                        child: const Text('Save Name', style: TextStyle(color: Colors.white)),
+                        child: const Text('Save Name',
+                            style: TextStyle(color: Colors.white)),
                       ),
                     ],
                   );
@@ -586,7 +702,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                 boxShadow: _currentState
                     ? [
                         BoxShadow(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.25),
+                          color:
+                              const Color(0xFF10B981).withValues(alpha: 0.25),
                           blurRadius: 24,
                           spreadRadius: 4,
                         )
@@ -597,7 +714,10 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                 children: [
                   Text(
                     'Channel ${widget.channel}',
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 14),
                   GestureDetector(
@@ -607,11 +727,14 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                       height: 90,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _currentState ? const Color(0xFF10B981) : const Color(0xFF334155),
+                        color: _currentState
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF334155),
                         boxShadow: _currentState
                             ? [
                                 BoxShadow(
-                                  color: const Color(0xFF10B981).withValues(alpha: 0.5),
+                                  color: const Color(0xFF10B981)
+                                      .withValues(alpha: 0.5),
                                   blurRadius: 20,
                                   spreadRadius: 2,
                                 )
@@ -621,7 +744,9 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                       child: Icon(
                         Icons.power_settings_new,
                         size: 44,
-                        color: _currentState ? Colors.white : const Color(0xFF94A3B8),
+                        color: _currentState
+                            ? Colors.white
+                            : const Color(0xFF94A3B8),
                       ),
                     ),
                   ),
@@ -629,7 +754,9 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                   Text(
                     _currentState ? 'ACTIVE / ON' : 'POWERED OFF',
                     style: TextStyle(
-                      color: _currentState ? const Color(0xFF6EE7B7) : const Color(0xFFFCA5A5),
+                      color: _currentState
+                          ? const Color(0xFF6EE7B7)
+                          : const Color(0xFFFCA5A5),
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                       letterSpacing: 1.2,
@@ -649,25 +776,31 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                  border: Border.all(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.timer, color: Color(0xFFFCD34D), size: 22),
+                        const Icon(Icons.timer,
+                            color: Color(0xFFFCD34D), size: 22),
                         const SizedBox(width: 8),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Auto-${widget.timerInfo!.targetState ? "ON" : "OFF"} in Progress',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13),
                             ),
                             Text(
                               'Remaining: ${_formatSeconds(widget.timerInfo!.remaining)}',
-                              style: const TextStyle(color: Color(0xFFFCD34D), fontSize: 12),
+                              style: const TextStyle(
+                                  color: Color(0xFFFCD34D), fontSize: 12),
                             ),
                           ],
                         ),
@@ -676,10 +809,12 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFEF4444),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
                       ),
                       onPressed: _cancelTimer,
-                      child: const Text('Cancel', style: TextStyle(color: Colors.white, fontSize: 11)),
+                      child: const Text('Cancel',
+                          style: TextStyle(color: Colors.white, fontSize: 11)),
                     ),
                   ],
                 ),
@@ -708,29 +843,38 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.calendar_month, color: Color(0xFF38BDF8), size: 20),
+                          Icon(Icons.calendar_month,
+                              color: Color(0xFF38BDF8), size: 20),
                           SizedBox(width: 6),
                           Text(
                             'Schedules Manager',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15),
                           ),
                         ],
                       ),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF38BDF8),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
                         ),
-                        icon: const Icon(Icons.add, size: 16, color: Colors.white),
-                        label: const Text('Add Schedule', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                        icon: const Icon(Icons.add,
+                            size: 16, color: Colors.white),
+                        label: const Text('Add Schedule',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold)),
                         onPressed: () => _showScheduleFormBottomSheet(),
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 12),
-
                   if (_schedules.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 20),
@@ -738,7 +882,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                         child: Text(
                           'No active schedules set.\nTap "Add Schedule" to set any date & time!',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                          style:
+                              TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
                         ),
                       ),
                     )
@@ -750,7 +895,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                         decoration: BoxDecoration(
                           color: const Color(0xFF0F172A),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.06)),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -759,17 +905,22 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                               child: Row(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: task.targetState
-                                          ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                                          : const Color(0xFFEF4444).withValues(alpha: 0.2),
+                                          ? const Color(0xFF10B981)
+                                              .withValues(alpha: 0.2)
+                                          : const Color(0xFFEF4444)
+                                              .withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
                                       task.targetState ? 'AUTO ON' : 'AUTO OFF',
                                       style: TextStyle(
-                                        color: task.targetState ? const Color(0xFF6EE7B7) : const Color(0xFFFCA5A5),
+                                        color: task.targetState
+                                            ? const Color(0xFF6EE7B7)
+                                            : const Color(0xFFFCA5A5),
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -779,7 +930,10 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                                   Expanded(
                                     child: Text(
                                       _getScheduleSubtitle(task),
-                                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
@@ -799,11 +953,14 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                                   },
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.edit_outlined, color: Color(0xFF38BDF8), size: 18),
-                                  onPressed: () => _showScheduleFormBottomSheet(existingTask: task),
+                                  icon: const Icon(Icons.edit_outlined,
+                                      color: Color(0xFF38BDF8), size: 18),
+                                  onPressed: () => _showScheduleFormBottomSheet(
+                                      existingTask: task),
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444), size: 18),
+                                  icon: const Icon(Icons.delete_outline,
+                                      color: Color(0xFFEF4444), size: 18),
                                   onPressed: () => _confirmDeleteSchedule(task),
                                 ),
                               ],
@@ -831,39 +988,48 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.hourglass_bottom, color: Color(0xFFF59E0B), size: 20),
+                      Icon(Icons.hourglass_bottom,
+                          color: Color(0xFFF59E0B), size: 20),
                       SizedBox(width: 6),
                       Text(
                         'Quick Countdown Timer',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildNumberPicker('Hours', _timerHours, (val) => setState(() => _timerHours = val), 24),
-                      _buildNumberPicker('Mins', _timerMinutes, (val) => setState(() => _timerMinutes = val), 60),
-                      _buildNumberPicker('Secs', _timerSeconds, (val) => setState(() => _timerSeconds = val), 60),
+                      _buildNumberPicker('Hours', _timerHours,
+                          (val) => setState(() => _timerHours = val), 24),
+                      _buildNumberPicker('Mins', _timerMinutes,
+                          (val) => setState(() => _timerMinutes = val), 60),
+                      _buildNumberPicker('Secs', _timerSeconds,
+                          (val) => setState(() => _timerSeconds = val), 60),
                     ],
                   ),
-
                   const SizedBox(height: 14),
-
                   SizedBox(
                     width: double.infinity,
                     height: 44,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFF59E0B),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
-                      icon: const Icon(Icons.timer, color: Colors.white, size: 16),
+                      icon: const Icon(Icons.timer,
+                          color: Colors.white, size: 16),
                       label: const Text(
                         'Start Countdown Timer',
-                        style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold),
                       ),
                       onPressed: _applyCustomTimer,
                     ),
@@ -894,7 +1060,10 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                           SizedBox(width: 6),
                           Text(
                             'Inching Pulse Mode',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15),
                           ),
                         ],
                       ),
@@ -905,7 +1074,8 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                           setState(() {
                             _inchingEnabled = val;
                           });
-                          await _apiService.setInching(widget.deviceUrl, widget.channel, val, _inchingSec);
+                          await _apiService.setInching(widget.deviceUrl,
+                              widget.channel, val, _inchingSec);
                         },
                       ),
                     ],
@@ -916,28 +1086,40 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
                     style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
                   ),
                   const SizedBox(height: 12),
-
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Pulse Duration:', style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12)),
+                      const Text('Pulse Duration:',
+                          style: TextStyle(
+                              color: Color(0xFFCBD5E1), fontSize: 12)),
                       Row(
                         children: [
                           IconButton(
-                            icon: const Icon(Icons.remove_circle_outline, color: Color(0xFF94A3B8), size: 20),
+                            icon: const Icon(Icons.remove_circle_outline,
+                                color: Color(0xFF94A3B8), size: 20),
                             onPressed: _inchingSec > 1
                                 ? () async {
                                     setState(() => _inchingSec--);
-                                    await _apiService.setInching(widget.deviceUrl, widget.channel, _inchingEnabled, _inchingSec);
+                                    await _apiService.setInching(
+                                        widget.deviceUrl,
+                                        widget.channel,
+                                        _inchingEnabled,
+                                        _inchingSec);
                                   }
                                 : null,
                           ),
-                          Text('$_inchingSec sec', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                          Text('$_inchingSec sec',
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13)),
                           IconButton(
-                            icon: const Icon(Icons.add_circle_outline, color: Color(0xFF94A3B8), size: 20),
+                            icon: const Icon(Icons.add_circle_outline,
+                                color: Color(0xFF94A3B8), size: 20),
                             onPressed: () async {
                               setState(() => _inchingSec++);
-                              await _apiService.setInching(widget.deviceUrl, widget.channel, _inchingEnabled, _inchingSec);
+                              await _apiService.setInching(widget.deviceUrl,
+                                  widget.channel, _inchingEnabled, _inchingSec);
                             },
                           ),
                         ],
@@ -953,10 +1135,12 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
     );
   }
 
-  Widget _buildNumberPicker(String label, int val, Function(int) onChanged, int maxVal) {
+  Widget _buildNumberPicker(
+      String label, int val, Function(int) onChanged, int maxVal) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+        Text(label,
+            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -969,7 +1153,10 @@ class _RelayDetailScreenState extends State<RelayDetailScreen> {
             child: DropdownButton<int>(
               value: val,
               dropdownColor: const Color(0xFF1E293B),
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14),
               items: List.generate(maxVal, (i) => i).map((itemVal) {
                 return DropdownMenuItem<int>(
                   value: itemVal,

@@ -29,8 +29,7 @@ class PumpScreen extends StatefulWidget {
   State<PumpScreen> createState() => _PumpScreenState();
 }
 
-class _PumpScreenState extends State<PumpScreen>
-    with TickerProviderStateMixin {
+class _PumpScreenState extends State<PumpScreen> with TickerProviderStateMixin {
   final Esp8266Service _apiService = Esp8266Service();
   final GlobalKey<DrinkerScheduleWidgetState> _drinkerSchedKey =
       GlobalKey<DrinkerScheduleWidgetState>();
@@ -126,7 +125,8 @@ class _PumpScreenState extends State<PumpScreen>
     final isPump2On = (widget.status?.pump2?.active ?? false) && !isAutoCycle;
 
     if (isPump1On) {
-      if (_manualDrainTrackingTimer == null || !_manualDrainTrackingTimer!.isActive) {
+      if (_manualDrainTrackingTimer == null ||
+          !_manualDrainTrackingTimer!.isActive) {
         _startManualDrainTracking();
       }
     } else {
@@ -136,7 +136,8 @@ class _PumpScreenState extends State<PumpScreen>
     }
 
     if (isPump2On) {
-      if (_manualRefillTrackingTimer == null || !_manualRefillTrackingTimer!.isActive) {
+      if (_manualRefillTrackingTimer == null ||
+          !_manualRefillTrackingTimer!.isActive) {
         _startManualRefillTracking();
       }
     } else {
@@ -210,7 +211,8 @@ class _PumpScreenState extends State<PumpScreen>
         return;
       }
       final isAutoCycle = widget.status?.autoCycle?.active ?? false;
-      final isPump2On = _isPump2ManuallyActive || (widget.status?.pump2?.active ?? false);
+      final isPump2On =
+          _isPump2ManuallyActive || (widget.status?.pump2?.active ?? false);
       if (!isPump2On || isAutoCycle) {
         _stopManualRefillTracking();
         return;
@@ -348,7 +350,8 @@ class _PumpScreenState extends State<PumpScreen>
           ),
           content: const Row(
             children: [
-              Icon(Icons.info_outline_rounded, color: Color(0xFF38BDF8), size: 18),
+              Icon(Icons.info_outline_rounded,
+                  color: Color(0xFF38BDF8), size: 18),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -507,7 +510,6 @@ class _PumpScreenState extends State<PumpScreen>
     );
   }
 
-
   Future<void> _triggerRefillOnly(DrinkerPreset preset) async {
     // Stop drain if running
     if (_isDrainingToEmpty) {
@@ -587,8 +589,7 @@ class _PumpScreenState extends State<PumpScreen>
     LastRefillRecord? loadedLastRefill;
     if (lastRefillRaw != null && lastRefillRaw.isNotEmpty) {
       try {
-        loadedLastRefill =
-            LastRefillRecord.fromJson(jsonDecode(lastRefillRaw));
+        loadedLastRefill = LastRefillRecord.fromJson(jsonDecode(lastRefillRaw));
       } catch (_) {}
     }
 
@@ -649,10 +650,6 @@ class _PumpScreenState extends State<PumpScreen>
     await _savePresetsAndSyncActive();
   }
 
-
-
-
-
   Future<void> _promptCustomMlDialog(
     BuildContext context,
     Function(double targetLiters, int targetMl) onApplyVolume,
@@ -663,7 +660,8 @@ class _PumpScreenState extends State<PumpScreen>
       builder: (ctx) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1E293B),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Row(
             children: [
               Icon(Icons.edit_note_rounded, color: Color(0xFF38BDF8), size: 22),
@@ -751,8 +749,7 @@ class _PumpScreenState extends State<PumpScreen>
     int? drainSpeed,
     int? fillSpeed,
   }) async {
-    final TextEditingController testMlCtrl =
-        TextEditingController(text: '500');
+    final TextEditingController testMlCtrl = TextEditingController(text: '500');
     bool isRunningTest = false;
     int secondsLeft = 10;
     int selectedPump = initialPumpNumber;
@@ -769,22 +766,24 @@ class _PumpScreenState extends State<PumpScreen>
 
             final effectiveDrainSpeed = drainSpeed ?? _drainSpeed;
             final effectiveFillSpeed = fillSpeed ?? _fillSpeed;
-            final activeSpeed = selectedPump == 1 ? effectiveDrainSpeed : effectiveFillSpeed;
-            final pumpLabel = selectedPump == 1 ? 'Drain Pump #1' : 'Refill Pump #2';
+            final activeSpeed =
+                selectedPump == 1 ? effectiveDrainSpeed : effectiveFillSpeed;
+            final pumpLabel =
+                selectedPump == 1 ? 'Drain Pump #1' : 'Refill Pump #2';
 
             return AlertDialog(
               backgroundColor: const Color(0xFF1E293B),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
-              title: Row(
+              title: const Row(
                 children: [
-                  const Icon(Icons.science_rounded,
+                  Icon(Icons.science_rounded,
                       color: Color(0xFF38BDF8), size: 22),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Exact Pump Calibration',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                           fontSize: 16),
@@ -823,7 +822,8 @@ class _PumpScreenState extends State<PumpScreen>
                                 color: selectedPump == 2
                                     ? const Color(0xFF0F172A)
                                     : const Color(0xFF10B981)),
-                            label: Text('💧 Refill Pump #2 ($effectiveFillSpeed%)'),
+                            label: Text(
+                                '💧 Refill Pump #2 ($effectiveFillSpeed%)'),
                             selected: selectedPump == 2,
                             selectedColor: const Color(0xFF10B981),
                             backgroundColor: const Color(0xFF0F172A),
@@ -847,7 +847,8 @@ class _PumpScreenState extends State<PumpScreen>
                                 color: selectedPump == 1
                                     ? Colors.white
                                     : const Color(0xFFEF4444)),
-                            label: Text('🌊 Drain Pump #1 ($effectiveDrainSpeed%)'),
+                            label: Text(
+                                '🌊 Drain Pump #1 ($effectiveDrainSpeed%)'),
                             selected: selectedPump == 1,
                             selectedColor: const Color(0xFFEF4444),
                             backgroundColor: const Color(0xFF0F172A),
@@ -982,8 +983,8 @@ class _PumpScreenState extends State<PumpScreen>
                         color: const Color(0xFF0F172A),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: const Color(0xFF34D399)
-                                .withValues(alpha: 0.3)),
+                            color:
+                                const Color(0xFF34D399).withValues(alpha: 0.3)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1036,8 +1037,7 @@ class _PumpScreenState extends State<PumpScreen>
                         borderRadius: BorderRadius.circular(10)),
                   ),
                   onPressed: () {
-                    final mlCollected =
-                        double.tryParse(testMlCtrl.text) ?? 500;
+                    final mlCollected = double.tryParse(testMlCtrl.text) ?? 500;
                     if (mlCollected > 0) {
                       final newLpm = (mlCollected * 6.0) / 1000.0;
                       setState(() {
@@ -1937,14 +1937,17 @@ class _PumpScreenState extends State<PumpScreen>
     double pumpLpm = presetToEdit?.pumpLpm ?? _pumpLpm;
     int currentTargetMl = presetToEdit?.volumeMl ?? 1500;
 
-    int calcSmartDrainSec(int targetMl, double lpm, int speedPercent, {int safetyBufferSec = 2}) {
+    int calcSmartDrainSec(int targetMl, double lpm, int speedPercent,
+        {int safetyBufferSec = 2}) {
       final effectiveMlPerSec = (lpm * (speedPercent / 100.0) * 1000.0) / 60.0;
       if (effectiveMlPerSec <= 0) return 30;
       return (targetMl / effectiveMlPerSec).ceil() + safetyBufferSec;
     }
 
     final drainCtrl = TextEditingController(
-      text: (presetToEdit?.drainSec ?? calcSmartDrainSec(currentTargetMl, pumpLpm, drainSpeed)).toString(),
+      text: (presetToEdit?.drainSec ??
+              calcSmartDrainSec(currentTargetMl, pumpLpm, drainSpeed))
+          .toString(),
     );
     final fillCtrl = TextEditingController(
       text: (presetToEdit?.fillSec ?? 40).toString(),
@@ -1980,7 +1983,8 @@ class _PumpScreenState extends State<PumpScreen>
             void applyVolume(double liters, int targetMl) {
               final fill = ((liters / pumpLpm) * 60.0).round();
               fillCtrl.text = '$fill';
-              final smartDrain = calcSmartDrainSec(targetMl, pumpLpm, drainSpeed);
+              final smartDrain =
+                  calcSmartDrainSec(targetMl, pumpLpm, drainSpeed);
               drainCtrl.text = '$smartDrain';
               setModalState(() {
                 currentTargetMl = targetMl;
@@ -2065,8 +2069,8 @@ class _PumpScreenState extends State<PumpScreen>
                         color: const Color(0xFF0F172A),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                            color: const Color(0xFF38BDF8)
-                                .withValues(alpha: 0.3)),
+                            color:
+                                const Color(0xFF38BDF8).withValues(alpha: 0.3)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2127,7 +2131,10 @@ class _PumpScreenState extends State<PumpScreen>
                                       onChanged: (val) {
                                         setModalState(() {
                                           drainSpeed = val.round();
-                                          final smartDrain = calcSmartDrainSec(currentTargetMl, pumpLpm, drainSpeed);
+                                          final smartDrain = calcSmartDrainSec(
+                                              currentTargetMl,
+                                              pumpLpm,
+                                              drainSpeed);
                                           drainCtrl.text = '$smartDrain';
                                         });
                                       },
@@ -2154,11 +2161,11 @@ class _PumpScreenState extends State<PumpScreen>
                                       onChanged: (val) {
                                         setModalState(() {
                                           fillSpeed = val.round();
-                                          final fill = (((currentTargetMl /
-                                                          1000.0) /
-                                                      pumpLpm) *
-                                                  60.0)
-                                              .round();
+                                          final fill =
+                                              (((currentTargetMl / 1000.0) /
+                                                          pumpLpm) *
+                                                      60.0)
+                                                  .round();
                                           fillCtrl.text = '$fill';
                                         });
                                       },
@@ -2219,8 +2226,8 @@ class _PumpScreenState extends State<PumpScreen>
                         color: const Color(0xFF0F172A),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                            color: const Color(0xFF34D399)
-                                .withValues(alpha: 0.3)),
+                            color:
+                                const Color(0xFF34D399).withValues(alpha: 0.3)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2296,8 +2303,8 @@ class _PumpScreenState extends State<PumpScreen>
                                     fontSize: 11),
                                 side: const BorderSide(
                                     color: Color(0xFF38BDF8), width: 1),
-                                onPressed: () => _promptCustomMlDialog(
-                                    context, applyVolume),
+                                onPressed: () =>
+                                    _promptCustomMlDialog(context, applyVolume),
                               ),
                             ],
                           ),
@@ -2590,7 +2597,8 @@ class _PumpScreenState extends State<PumpScreen>
         autoCycle?.fillSec ?? (int.tryParse(_fillSecController.text) ?? 40);
     if (totalFillSec <= 0) totalFillSec = 40;
     int remainingSec = autoCycle?.remaining ?? 0;
-    int elapsedDrainSec = (totalDrainSec - remainingSec).clamp(0, totalDrainSec);
+    int elapsedDrainSec =
+        (totalDrainSec - remainingSec).clamp(0, totalDrainSec);
     double drainProgressPercent =
         (elapsedDrainSec / totalDrainSec.toDouble()).clamp(0.0, 1.0);
     int elapsedFillSec = (totalFillSec - remainingSec).clamp(0, totalFillSec);
@@ -2652,10 +2660,13 @@ class _PumpScreenState extends State<PumpScreen>
             : (_currentWaterLevelMl <= 0
                 ? 0.0
                 : (isDrainPumpRunningManually || isRefillPumpRunningManually
-                    ? (_currentWaterLevelMl / activePreset.volumeMl.toDouble()).clamp(0.0, 1.0)
+                    ? (_currentWaterLevelMl / activePreset.volumeMl.toDouble())
+                        .clamp(0.0, 1.0)
                     : (_isCycleCompleted
                         ? 1.0
-                        : (_currentWaterLevelMl / activePreset.volumeMl.toDouble()).clamp(0.0, 1.0)))));
+                        : (_currentWaterLevelMl /
+                                activePreset.volumeMl.toDouble())
+                            .clamp(0.0, 1.0)))));
 
     final int? effectiveDisplayMl = _isDrainingToEmpty
         ? _drainToEmptyMlAnim?.value
@@ -2682,8 +2693,11 @@ class _PumpScreenState extends State<PumpScreen>
                           ? const Color(0xFFEF4444).withValues(alpha: 0.3)
                           : (_isCycleCompleted
                               ? const Color(0xFF10B981).withValues(alpha: 0.5)
-                              : const Color(0xFF38BDF8).withValues(alpha: 0.3))))),
-          width: (isDrainPumpRunningManually || isRefillPumpRunningManually) ? 2.0 : 1.5,
+                              : const Color(0xFF38BDF8)
+                                  .withValues(alpha: 0.3))))),
+          width: (isDrainPumpRunningManually || isRefillPumpRunningManually)
+              ? 2.0
+              : 1.5,
         ),
         boxShadow: [
           BoxShadow(
@@ -2720,10 +2734,13 @@ class _PumpScreenState extends State<PumpScreen>
                           : (isRefillPumpRunningManually
                               ? const Color(0xFF10B981).withValues(alpha: 0.2)
                               : (_currentWaterLevelMl <= 0
-                                  ? const Color(0xFFEF4444).withValues(alpha: 0.2)
+                                  ? const Color(0xFFEF4444)
+                                      .withValues(alpha: 0.2)
                                   : (_isCycleCompleted
-                                      ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                                      : const Color(0xFF38BDF8).withValues(alpha: 0.15))))),
+                                      ? const Color(0xFF10B981)
+                                          .withValues(alpha: 0.2)
+                                      : const Color(0xFF38BDF8)
+                                          .withValues(alpha: 0.15))))),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -2797,10 +2814,13 @@ class _PumpScreenState extends State<PumpScreen>
                           : (isDrainPumpRunningManually
                               ? const Color(0xFFEF4444).withValues(alpha: 0.2)
                               : (isRefillPumpRunningManually
-                                  ? const Color(0xFF10B981).withValues(alpha: 0.2)
+                                  ? const Color(0xFF10B981)
+                                      .withValues(alpha: 0.2)
                                   : (_isCycleCompleted
-                                      ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                                      : const Color(0xFF38BDF8).withValues(alpha: 0.15))))),
+                                      ? const Color(0xFF10B981)
+                                          .withValues(alpha: 0.2)
+                                      : const Color(0xFF38BDF8)
+                                          .withValues(alpha: 0.15))))),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isActive
@@ -2810,10 +2830,13 @@ class _PumpScreenState extends State<PumpScreen>
                             : (isDrainPumpRunningManually
                                 ? const Color(0xFFEF4444).withValues(alpha: 0.6)
                                 : (isRefillPumpRunningManually
-                                    ? const Color(0xFF10B981).withValues(alpha: 0.6)
+                                    ? const Color(0xFF10B981)
+                                        .withValues(alpha: 0.6)
                                     : (_isCycleCompleted
-                                        ? const Color(0xFF10B981).withValues(alpha: 0.5)
-                                        : const Color(0xFF38BDF8).withValues(alpha: 0.4))))),
+                                        ? const Color(0xFF10B981)
+                                            .withValues(alpha: 0.5)
+                                        : const Color(0xFF38BDF8)
+                                            .withValues(alpha: 0.4))))),
                     width: 1,
                   ),
                 ),
@@ -2830,7 +2853,9 @@ class _PumpScreenState extends State<PumpScreen>
                               ? 'MANUAL DRAIN'
                               : (isRefillPumpRunningManually
                                   ? 'MANUAL REFILL'
-                                  : (_isCycleCompleted ? 'COMPLETED' : 'READY')))),
+                                  : (_isCycleCompleted
+                                      ? 'COMPLETED'
+                                      : 'READY')))),
                   style: TextStyle(
                     color: isActive
                         ? phaseColor
@@ -2888,13 +2913,13 @@ class _PumpScreenState extends State<PumpScreen>
                       ? drainToEmptyRemainingSec
                       : (isDrainPumpRunningManually
                           ? _manualDrainElapsedSec
-                          : (isRefillPumpRunningManually ? _manualRefillElapsedSec : 0))),
+                          : (isRefillPumpRunningManually
+                              ? _manualRefillElapsedSec
+                              : 0))),
               currentMl: effectiveDisplayMl,
               targetMl: isActive
                   ? (phase == 3 ? targetMl : null)
-                  : (_isCycleCompleted
-                      ? targetMl
-                      : activePreset.volumeMl),
+                  : (_isCycleCompleted ? targetMl : activePreset.volumeMl),
               currentLiters: effectiveDisplayMl != null
                   ? effectiveDisplayMl / 1000.0
                   : null,
@@ -3012,673 +3037,675 @@ class _PumpScreenState extends State<PumpScreen>
               ),
             ),
           ],
-            if (_isDrainingToEmpty) ...[
-              Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: const Color(0xFFEF4444).withValues(alpha: 0.4),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: Color(0xFFEF4444),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Draining Drinker Bowl to Empty... (${drainToEmptyRemainingSec}s left • $currentOrAnimMl mL)',
-                        style: const TextStyle(
-                          color: Color(0xFFFCA5A5),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            // Default View: Drinker Bowl Water Monitor & Smart Check Banner
+          if (_isDrainingToEmpty) ...[
             Container(
               margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF0F172A),
-                    Color(0xFF1E293B),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(14),
+                color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isDrainPumpRunningManually || _isDrainingToEmpty
-                      ? const Color(0xFFEF4444).withValues(alpha: 0.6)
-                      : const Color(0xFF38BDF8).withValues(alpha: 0.35),
-                  width: 1.2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: (isDrainPumpRunningManually || _isDrainingToEmpty
-                            ? const Color(0xFFEF4444)
-                            : const Color(0xFF38BDF8))
-                        .withValues(alpha: 0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: (isDrainPumpRunningManually || _isDrainingToEmpty
-                                  ? const Color(0xFFEF4444)
-                                  : const Color(0xFF38BDF8))
-                              .withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          isDrainPumpRunningManually || _isDrainingToEmpty
-                              ? Icons.water_damage_rounded
-                              : Icons.sensors_rounded,
-                          color: isDrainPumpRunningManually || _isDrainingToEmpty
-                              ? const Color(0xFFEF4444)
-                              : const Color(0xFF38BDF8),
-                          size: 15,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          isDrainPumpRunningManually
-                              ? 'MANUAL DRAIN IN PROGRESS'
-                              : (_isDrainingToEmpty
-                                  ? 'DRAINING TO EMPTY (${drainToEmptyRemainingSec}s • $currentOrAnimMl mL)'
-                                  : 'DRINKER BOWL MONITOR'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: isDrainPumpRunningManually || _isDrainingToEmpty
-                                ? const Color(0xFFEF4444)
-                                : const Color(0xFF38BDF8),
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      if (_lastRefill != null) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.5),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.history_rounded,
-                                  color: Color(0xFF34D399), size: 12),
-                              const SizedBox(width: 4),
-                              Text(
-                                _lastRefill!.timeAgo,
-                                style: const TextStyle(
-                                  color: Color(0xFF34D399),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 10.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0B1120),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: const Color(0xFF334155).withValues(alpha: 0.6),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildMiniRefillStat(
-                          label: 'CURRENT IN BOWL',
-                          value: '$currentOrAnimMl mL',
-                          sub: currentOrAnimMl <= 0
-                              ? 'Bowl Empty'
-                              : (_isDrainingToEmpty
-                                  ? 'Draining to 0 mL...'
-                                  : (_lastRefill != null && currentOrAnimMl < _lastRefill!.volumeMl
-                                      ? '-${_lastRefill!.volumeMl - currentOrAnimMl} mL drained'
-                                      : '~${(currentOrAnimMl / 1000.0).toStringAsFixed(2)} L')),
-                          icon: currentOrAnimMl <= 0
-                              ? Icons.warning_amber_rounded
-                              : (_isDrainingToEmpty
-                                  ? Icons.water_damage_rounded
-                                  : Icons.water_drop_rounded),
-                          iconColor: currentOrAnimMl <= 0 || _isDrainingToEmpty
-                              ? const Color(0xFFEF4444)
-                              : (isDrainPumpRunningManually
-                                  ? const Color(0xFFF97316)
-                                  : const Color(0xFF38BDF8)),
-                        ),
-                        Container(
-                            width: 1,
-                            height: 28,
-                            color: const Color(0xFF334155)),
-                        _buildMiniRefillStat(
-                          label: 'LAST REFILL',
-                          value: _lastRefill != null ? '${_lastRefill!.volumeMl} mL' : 'None (10s Default)',
-                          sub: _lastRefill?.presetName ?? 'No prior fill recorded',
-                          icon: Icons.bookmarks_rounded,
-                          iconColor: const Color(0xFFA78BFA),
-                        ),
-                        Container(
-                            width: 1,
-                            height: 28,
-                            color: const Color(0xFF334155)),
-                        _buildMiniRefillStat(
-                          label: 'DRAIN RATE',
-                          value: '${effectiveDrainMlPerSec.toStringAsFixed(1)} mL/s',
-                          sub: '@ ${activePreset.drainSpeed}% speed',
-                          icon: Icons.speed_rounded,
-                          iconColor: const Color(0xFF34D399),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  // Smart Drain Computation Explanation
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: currentOrAnimMl <= 0
-                            ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                            : (_isDrainingToEmpty
-                                ? const Color(0xFFEF4444).withValues(alpha: 0.4)
-                                : const Color(0xFF38BDF8).withValues(alpha: 0.3)),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: (currentOrAnimMl <= 0
-                                    ? const Color(0xFF10B981)
-                                    : (_isDrainingToEmpty
-                                        ? const Color(0xFFEF4444)
-                                        : const Color(0xFF38BDF8)))
-                                .withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            currentOrAnimMl <= 0
-                                ? Icons.check_circle_rounded
-                                : (_isDrainingToEmpty
-                                    ? Icons.water_damage_rounded
-                                    : Icons.auto_awesome_rounded),
-                            color: currentOrAnimMl <= 0
-                                ? const Color(0xFF34D399)
-                                : (_isDrainingToEmpty
-                                    ? const Color(0xFFEF4444)
-                                    : const Color(0xFF38BDF8)),
-                            size: 14,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      currentOrAnimMl <= 0
-                                          ? 'SMART DRAIN: 0s (BOWL EMPTY)'
-                                          : (_isDrainingToEmpty
-                                              ? 'DRAINING TO EMPTY IN PROGRESS'
-                                              : (_lastRefill != null
-                                                  ? 'SMART DRAIN (LAST: ${_lastRefill!.volumeMl} mL)'
-                                                  : 'SMART DRAIN (DEFAULT: 10s)')),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: currentOrAnimMl <= 0
-                                            ? const Color(0xFF34D399)
-                                            : (_isDrainingToEmpty
-                                                ? const Color(0xFFFCA5A5)
-                                                : const Color(0xFF38BDF8)),
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.3,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    currentOrAnimMl <= 0
-                                        ? '0s (Dry)'
-                                        : (_isDrainingToEmpty
-                                            ? '${drainToEmptyRemainingSec}s left'
-                                            : '${smartDrainSec}s to drain'),
-                                    style: TextStyle(
-                                      color: currentOrAnimMl <= 0
-                                          ? const Color(0xFF94A3B8)
-                                          : (_isDrainingToEmpty
-                                              ? const Color(0xFFFCA5A5)
-                                              : const Color(0xFF34D399)),
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                currentOrAnimMl <= 0
-                                    ? 'Bowl is dry. Next flush skips drain phase and refills fresh water immediately.'
-                                    : (_isDrainingToEmpty
-                                        ? 'Evacuating drinker bowl to 0 mL (${drainToEmptySec}s duration). Bowl will be marked dry upon completion.'
-                                        : (_lastRefill != null
-                                            ? 'Evacuating last fill (${_lastRefill!.volumeMl} mL) in ${smartDrainSec}s @ ${activePreset.drainSpeed}% speed + air purge'
-                                            : 'No prior fill recorded. Using default 10s drain duration to evacuate bowl.')),
-                                style: const TextStyle(
-                                  color: Color(0xFF94A3B8),
-                                  fontSize: 9.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Quick Calibration Action Buttons
-                  const SizedBox(height: 10),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFF87171),
-                          side: BorderSide(
-                            color: currentOrAnimMl == 0
-                                ? const Color(0xFFEF4444)
-                                : const Color(0xFFEF4444).withValues(alpha: 0.4),
-                            width: currentOrAnimMl == 0 ? 1.5 : 1.0,
-                          ),
-                          backgroundColor: currentOrAnimMl == 0
-                              ? const Color(0xFFEF4444).withValues(alpha: 0.2)
-                              : const Color(0xFFEF4444).withValues(alpha: 0.08),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        icon: _isDrainingToEmpty
-                            ? const SizedBox(
-                                width: 13,
-                                height: 13,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Color(0xFFEF4444),
-                                ),
-                              )
-                            : Icon(
-                                currentOrAnimMl == 0
-                                    ? Icons.check_circle_outline_rounded
-                                    : Icons.remove_circle_outline_rounded,
-                                size: 13,
-                              ),
-                        label: Text(
-                          _isDrainingToEmpty
-                              ? 'Draining Bowl (${drainToEmptyRemainingSec}s)...'
-                              : (currentOrAnimMl == 0
-                                  ? 'Bowl is Empty (0 mL)'
-                                  : 'Set Empty (0 mL)'),
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 10.5),
-                        ),
-                        onPressed: _isDrainingToEmpty
-                            ? _stopDrainToEmpty
-                            : _drainBowlToEmpty,
-                      ),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF34D399),
-                          side: const BorderSide(
-                            color: Color(0xFF10B981),
-                            width: 1.0,
-                          ),
-                          backgroundColor:
-                              const Color(0xFF10B981).withValues(alpha: 0.1),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 7),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8)),
-                        ),
-                        icon: const Icon(Icons.water_drop_rounded,
-                            size: 13, color: Color(0xFF34D399)),
-                        label: Text(
-                          activePreset.volumeMl > currentOrAnimMl
-                              ? 'Refill (+${activePreset.volumeMl - currentOrAnimMl} mL)'
-                              : 'Refill Bowl',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 10.5),
-                        ),
-                        onPressed: (isDeviceCycleActive ||
-                                currentOrAnimMl >=
-                                    (_lastRefill?.volumeMl ??
-                                        activePreset.volumeMl))
-                            ? null
-                            : () => _showRefillVolumeModal(context,
-                                isFlushAndRefill: false),
-                      ),
-
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            // Streamlined Active Preset Badge & Quick Volume Bar
-            Container(
-              margin: const EdgeInsets.only(bottom: 14),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: const Color(0xFF38BDF8).withValues(alpha: 0.25),
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.4),
                 ),
               ),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.bookmarks_rounded,
-                      color: Color(0xFF38BDF8),
-                      size: 15,
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: Color(0xFFEF4444),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'ACTIVE REFILL PRESET',
-                          style: TextStyle(
-                            color: Color(0xFF38BDF8),
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 1),
-                        Text(
-                          '${activePreset.volumeChipLabel} • ${activePreset.name} (${activePreset.volumeMl} mL)',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF38BDF8),
-                      side: BorderSide(
-                        color: const Color(0xFF38BDF8).withValues(alpha: 0.6),
-                        width: 1,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    icon: const Icon(Icons.tune_rounded, size: 13),
-                    label: const Text(
-                      'Change',
-                      style: TextStyle(
+                    child: Text(
+                      'Draining Drinker Bowl to Empty... (${drainToEmptyRemainingSec}s left • $currentOrAnimMl mL)',
+                      style: const TextStyle(
+                        color: Color(0xFFFCA5A5),
                         fontWeight: FontWeight.bold,
-                        fontSize: 10.5,
+                        fontSize: 12,
                       ),
                     ),
-                    onPressed: () => _showRefillVolumeModal(context,
-                        isFlushAndRefill: false),
                   ),
                 ],
               ),
             ),
-
-            if (isDeviceCycleActive) ...[
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFDC2626),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    elevation: 4,
-                    shadowColor: const Color(0xFFDC2626).withValues(alpha: 0.4),
-                  ),
-                  icon: const Icon(Icons.stop_circle_rounded, size: 22),
-                  label: Text(
-                    'Cancel Active Sequence (${remainingSec}s left)',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 13.5,
-                      letterSpacing: 0.3,
+          ],
+          // Default View: Drinker Bowl Water Monitor & Smart Check Banner
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFF0F172A),
+                  Color(0xFF1E293B),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isDrainPumpRunningManually || _isDrainingToEmpty
+                    ? const Color(0xFFEF4444).withValues(alpha: 0.6)
+                    : const Color(0xFF38BDF8).withValues(alpha: 0.35),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: (isDrainPumpRunningManually || _isDrainingToEmpty
+                          ? const Color(0xFFEF4444)
+                          : const Color(0xFF38BDF8))
+                      .withValues(alpha: 0.08),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: (isDrainPumpRunningManually || _isDrainingToEmpty
+                                ? const Color(0xFFEF4444)
+                                : const Color(0xFF38BDF8))
+                            .withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isDrainPumpRunningManually || _isDrainingToEmpty
+                            ? Icons.water_damage_rounded
+                            : Icons.sensors_rounded,
+                        color: isDrainPumpRunningManually || _isDrainingToEmpty
+                            ? const Color(0xFFEF4444)
+                            : const Color(0xFF38BDF8),
+                        size: 15,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        isDrainPumpRunningManually
+                            ? 'MANUAL DRAIN IN PROGRESS'
+                            : (_isDrainingToEmpty
+                                ? 'DRAINING TO EMPTY (${drainToEmptyRemainingSec}s • $currentOrAnimMl mL)'
+                                : 'DRINKER BOWL MONITOR'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color:
+                              isDrainPumpRunningManually || _isDrainingToEmpty
+                                  ? const Color(0xFFEF4444)
+                                  : const Color(0xFF38BDF8),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    if (_lastRefill != null) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color:
+                              const Color(0xFF10B981).withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color:
+                                const Color(0xFF10B981).withValues(alpha: 0.5),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.history_rounded,
+                                color: Color(0xFF34D399), size: 12),
+                            const SizedBox(width: 4),
+                            Text(
+                              _lastRefill!.timeAgo,
+                              style: const TextStyle(
+                                color: Color(0xFF34D399),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B1120),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: const Color(0xFF334155).withValues(alpha: 0.6),
                     ),
                   ),
-                  onPressed: () async {
-                    await _apiService.stopDrinkerAutoCycle(widget.deviceUrl);
-                    setState(() {
-                      _wasCycleActive = false;
-                      _isCycleCompleted = false;
-                    });
-                    LogService().addLog(
-                      '🛑 Clean & Refill Cancelled',
-                      'Sequence manually stopped by user.',
-                      type: 'clean',
-                    );
-                    widget.onRefresh();
-                  },
-                ),
-              ),
-            ] else if (_isDrainingToEmpty) ...[
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFDC2626),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    elevation: 4,
-                    shadowColor: const Color(0xFFDC2626).withValues(alpha: 0.4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildMiniRefillStat(
+                        label: 'CURRENT IN BOWL',
+                        value: '$currentOrAnimMl mL',
+                        sub: currentOrAnimMl <= 0
+                            ? 'Bowl Empty'
+                            : (_isDrainingToEmpty
+                                ? 'Draining to 0 mL...'
+                                : (_lastRefill != null &&
+                                        currentOrAnimMl < _lastRefill!.volumeMl
+                                    ? '-${_lastRefill!.volumeMl - currentOrAnimMl} mL drained'
+                                    : '~${(currentOrAnimMl / 1000.0).toStringAsFixed(2)} L')),
+                        icon: currentOrAnimMl <= 0
+                            ? Icons.warning_amber_rounded
+                            : (_isDrainingToEmpty
+                                ? Icons.water_damage_rounded
+                                : Icons.water_drop_rounded),
+                        iconColor: currentOrAnimMl <= 0 || _isDrainingToEmpty
+                            ? const Color(0xFFEF4444)
+                            : (isDrainPumpRunningManually
+                                ? const Color(0xFFF97316)
+                                : const Color(0xFF38BDF8)),
+                      ),
+                      Container(
+                          width: 1, height: 28, color: const Color(0xFF334155)),
+                      _buildMiniRefillStat(
+                        label: 'LAST REFILL',
+                        value: _lastRefill != null
+                            ? '${_lastRefill!.volumeMl} mL'
+                            : 'None (10s Default)',
+                        sub:
+                            _lastRefill?.presetName ?? 'No prior fill recorded',
+                        icon: Icons.bookmarks_rounded,
+                        iconColor: const Color(0xFFA78BFA),
+                      ),
+                      Container(
+                          width: 1, height: 28, color: const Color(0xFF334155)),
+                      _buildMiniRefillStat(
+                        label: 'DRAIN RATE',
+                        value:
+                            '${effectiveDrainMlPerSec.toStringAsFixed(1)} mL/s',
+                        sub: '@ ${activePreset.drainSpeed}% speed',
+                        icon: Icons.speed_rounded,
+                        iconColor: const Color(0xFF34D399),
+                      ),
+                    ],
                   ),
-                  icon: const Icon(Icons.stop_circle_rounded, size: 22),
-                  label: Text(
-                    'Stop Draining Early (${drainToEmptyRemainingSec}s left • $currentOrAnimMl mL in bowl)',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 13.5,
-                      letterSpacing: 0.3,
+                ),
+                const SizedBox(height: 8),
+                // Smart Drain Computation Explanation
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: currentOrAnimMl <= 0
+                          ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                          : (_isDrainingToEmpty
+                              ? const Color(0xFFEF4444).withValues(alpha: 0.4)
+                              : const Color(0xFF38BDF8).withValues(alpha: 0.3)),
                     ),
                   ),
-                  onPressed: _stopDrainToEmpty,
-                ),
-              ),
-            ] else if (currentOrAnimMl <= 0) ...[
-              // Bowl is dry (0 mL) -> Primary action is Start Refill fresh water
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981),
-                    foregroundColor: const Color(0xFF0F172A),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    elevation: 4,
-                    shadowColor: const Color(0xFF10B981).withValues(alpha: 0.4),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: (currentOrAnimMl <= 0
+                                  ? const Color(0xFF10B981)
+                                  : (_isDrainingToEmpty
+                                      ? const Color(0xFFEF4444)
+                                      : const Color(0xFF38BDF8)))
+                              .withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          currentOrAnimMl <= 0
+                              ? Icons.check_circle_rounded
+                              : (_isDrainingToEmpty
+                                  ? Icons.water_damage_rounded
+                                  : Icons.auto_awesome_rounded),
+                          color: currentOrAnimMl <= 0
+                              ? const Color(0xFF34D399)
+                              : (_isDrainingToEmpty
+                                  ? const Color(0xFFEF4444)
+                                  : const Color(0xFF38BDF8)),
+                          size: 14,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    currentOrAnimMl <= 0
+                                        ? 'SMART DRAIN: 0s (BOWL EMPTY)'
+                                        : (_isDrainingToEmpty
+                                            ? 'DRAINING TO EMPTY IN PROGRESS'
+                                            : (_lastRefill != null
+                                                ? 'SMART DRAIN (LAST: ${_lastRefill!.volumeMl} mL)'
+                                                : 'SMART DRAIN (DEFAULT: 10s)')),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: currentOrAnimMl <= 0
+                                          ? const Color(0xFF34D399)
+                                          : (_isDrainingToEmpty
+                                              ? const Color(0xFFFCA5A5)
+                                              : const Color(0xFF38BDF8)),
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.3,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  currentOrAnimMl <= 0
+                                      ? '0s (Dry)'
+                                      : (_isDrainingToEmpty
+                                          ? '${drainToEmptyRemainingSec}s left'
+                                          : '${smartDrainSec}s to drain'),
+                                  style: TextStyle(
+                                    color: currentOrAnimMl <= 0
+                                        ? const Color(0xFF94A3B8)
+                                        : (_isDrainingToEmpty
+                                            ? const Color(0xFFFCA5A5)
+                                            : const Color(0xFF34D399)),
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              currentOrAnimMl <= 0
+                                  ? 'Bowl is dry. Next flush skips drain phase and refills fresh water immediately.'
+                                  : (_isDrainingToEmpty
+                                      ? 'Evacuating drinker bowl to 0 mL (${drainToEmptySec}s duration). Bowl will be marked dry upon completion.'
+                                      : (_lastRefill != null
+                                          ? 'Evacuating last fill (${_lastRefill!.volumeMl} mL) in ${smartDrainSec}s @ ${activePreset.drainSpeed}% speed + air purge'
+                                          : 'No prior fill recorded. Using default 10s drain duration to evacuate bowl.')),
+                              style: const TextStyle(
+                                color: Color(0xFF94A3B8),
+                                fontSize: 9.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  icon: const Icon(Icons.water_drop_rounded, size: 22),
-                  label: Text(
-                    'Start Refill (${activePreset.volumeChipLabel} • ${activePreset.volumeMl} mL)',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14,
-                      letterSpacing: 0.3,
+                ),
+                // Quick Calibration Action Buttons
+                const SizedBox(height: 10),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFFF87171),
+                        side: BorderSide(
+                          color: currentOrAnimMl == 0
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFFEF4444).withValues(alpha: 0.4),
+                          width: currentOrAnimMl == 0 ? 1.5 : 1.0,
+                        ),
+                        backgroundColor: currentOrAnimMl == 0
+                            ? const Color(0xFFEF4444).withValues(alpha: 0.2)
+                            : const Color(0xFFEF4444).withValues(alpha: 0.08),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 7),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                      ),
+                      icon: _isDrainingToEmpty
+                          ? const SizedBox(
+                              width: 13,
+                              height: 13,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Color(0xFFEF4444),
+                              ),
+                            )
+                          : Icon(
+                              currentOrAnimMl == 0
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.remove_circle_outline_rounded,
+                              size: 13,
+                            ),
+                      label: Text(
+                        _isDrainingToEmpty
+                            ? 'Draining Bowl (${drainToEmptyRemainingSec}s)...'
+                            : (currentOrAnimMl == 0
+                                ? 'Bowl is Empty (0 mL)'
+                                : 'Set Empty (0 mL)'),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 10.5),
+                      ),
+                      onPressed: _isDrainingToEmpty
+                          ? _stopDrainToEmpty
+                          : _drainBowlToEmpty,
                     ),
-                  ),
-                  onPressed: () => _showRefillVolumeModal(context,
-                      isFlushAndRefill: false),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF34D399),
+                        side: const BorderSide(
+                          color: Color(0xFF10B981),
+                          width: 1.0,
+                        ),
+                        backgroundColor:
+                            const Color(0xFF10B981).withValues(alpha: 0.1),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 7),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                      ),
+                      icon: const Icon(Icons.water_drop_rounded,
+                          size: 13, color: Color(0xFF34D399)),
+                      label: Text(
+                        activePreset.volumeMl > currentOrAnimMl
+                            ? 'Refill (+${activePreset.volumeMl - currentOrAnimMl} mL)'
+                            : 'Refill Bowl',
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 10.5),
+                      ),
+                      onPressed: (isDeviceCycleActive ||
+                              currentOrAnimMl >=
+                                  (_lastRefill?.volumeMl ??
+                                      activePreset.volumeMl))
+                          ? null
+                          : () => _showRefillVolumeModal(context,
+                              isFlushAndRefill: false),
+                    ),
+                  ],
                 ),
+              ],
+            ),
+          ),
+          // Streamlined Active Preset Badge & Quick Volume Bar
+          Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: const Color(0xFF38BDF8).withValues(alpha: 0.25),
               ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.bookmarks_rounded,
+                    color: Color(0xFF38BDF8),
+                    size: 15,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'ACTIVE REFILL PRESET',
+                        style: TextStyle(
+                          color: Color(0xFF38BDF8),
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        '${activePreset.volumeChipLabel} • ${activePreset.name} (${activePreset.volumeMl} mL)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF38BDF8),
-                    side: const BorderSide(
-                        color: Color(0xFF0284C7), width: 1.3),
-                    backgroundColor:
-                        const Color(0xFF0284C7).withValues(alpha: 0.08),
+                    side: BorderSide(
+                      color: const Color(0xFF38BDF8).withValues(alpha: 0.6),
+                      width: 1,
+                    ),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
-                  icon: const Icon(Icons.cleaning_services_rounded, size: 18),
+                  icon: const Icon(Icons.tune_rounded, size: 13),
                   label: const Text(
-                    'Drain & Refill Drinker',
+                    'Change',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 12.5,
-                      letterSpacing: 0.2,
+                      fontSize: 10.5,
                     ),
                   ),
-                  onPressed: () => _showRefillVolumeModal(context,
-                      isFlushAndRefill: true),
+                  onPressed: () =>
+                      _showRefillVolumeModal(context, isFlushAndRefill: false),
                 ),
-              ),
-            ] else ...[
-              // Bowl has water or is filled up (currentOrAnimMl > 0) -> Primary action MUST be Drain & Refill!
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0284C7),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    elevation: 4,
-                    shadowColor: const Color(0xFF0284C7).withValues(alpha: 0.4),
-                  ),
-                  icon: const Icon(Icons.cleaning_services_rounded, size: 20),
-                  label: Text(
-                    'Drain & Refill (${smartDrainSec}s ➔ ${activePreset.volumeChipLabel})',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 13.5,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  onPressed: () => _showRefillVolumeModal(context,
-                      isFlushAndRefill: true),
+              ],
+            ),
+          ),
+
+          if (isDeviceCycleActive) ...[
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFDC2626),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  elevation: 4,
+                  shadowColor: const Color(0xFFDC2626).withValues(alpha: 0.4),
                 ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF34D399),
-                    side: const BorderSide(
-                        color: Color(0xFF10B981), width: 1.2),
-                    backgroundColor:
-                        const Color(0xFF10B981).withValues(alpha: 0.08),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                icon: const Icon(Icons.stop_circle_rounded, size: 22),
+                label: Text(
+                  'Cancel Active Sequence (${remainingSec}s left)',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13.5,
+                    letterSpacing: 0.3,
                   ),
-                  icon: const Icon(Icons.water_drop_rounded, size: 18),
-                  label: Text(
-                    activePreset.volumeMl > currentOrAnimMl
-                        ? 'Top-Up Refill (+${activePreset.volumeMl - currentOrAnimMl} mL • Skip Drain)'
-                        : 'Top-Up Refill (${activePreset.volumeChipLabel} • Skip Drain)',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12.5,
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                  onPressed: () => _showRefillVolumeModal(context,
-                      isFlushAndRefill: false),
                 ),
+                onPressed: () async {
+                  await _apiService.stopDrinkerAutoCycle(widget.deviceUrl);
+                  setState(() {
+                    _wasCycleActive = false;
+                    _isCycleCompleted = false;
+                  });
+                  LogService().addLog(
+                    '🛑 Clean & Refill Cancelled',
+                    'Sequence manually stopped by user.',
+                    type: 'clean',
+                  );
+                  widget.onRefresh();
+                },
               ),
-            ],
+            ),
+          ] else if (_isDrainingToEmpty) ...[
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFDC2626),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  elevation: 4,
+                  shadowColor: const Color(0xFFDC2626).withValues(alpha: 0.4),
+                ),
+                icon: const Icon(Icons.stop_circle_rounded, size: 22),
+                label: Text(
+                  'Stop Draining Early (${drainToEmptyRemainingSec}s left • $currentOrAnimMl mL in bowl)',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13.5,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                onPressed: _stopDrainToEmpty,
+              ),
+            ),
+          ] else if (currentOrAnimMl <= 0) ...[
+            // Bowl is dry (0 mL) -> Primary action is Start Refill fresh water
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF10B981),
+                  foregroundColor: const Color(0xFF0F172A),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  elevation: 4,
+                  shadowColor: const Color(0xFF10B981).withValues(alpha: 0.4),
+                ),
+                icon: const Icon(Icons.water_drop_rounded, size: 22),
+                label: Text(
+                  'Start Refill (${activePreset.volumeChipLabel} • ${activePreset.volumeMl} mL)',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 14,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                onPressed: () =>
+                    _showRefillVolumeModal(context, isFlushAndRefill: false),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF38BDF8),
+                  side: const BorderSide(color: Color(0xFF0284C7), width: 1.3),
+                  backgroundColor:
+                      const Color(0xFF0284C7).withValues(alpha: 0.08),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                icon: const Icon(Icons.cleaning_services_rounded, size: 18),
+                label: const Text(
+                  'Drain & Refill Drinker',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.5,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+                onPressed: () =>
+                    _showRefillVolumeModal(context, isFlushAndRefill: true),
+              ),
+            ),
+          ] else ...[
+            // Bowl has water or is filled up (currentOrAnimMl > 0) -> Primary action MUST be Drain & Refill!
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0284C7),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  elevation: 4,
+                  shadowColor: const Color(0xFF0284C7).withValues(alpha: 0.4),
+                ),
+                icon: const Icon(Icons.cleaning_services_rounded, size: 20),
+                label: Text(
+                  'Drain & Refill (${smartDrainSec}s ➔ ${activePreset.volumeChipLabel})',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13.5,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                onPressed: () =>
+                    _showRefillVolumeModal(context, isFlushAndRefill: true),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF34D399),
+                  side: const BorderSide(color: Color(0xFF10B981), width: 1.2),
+                  backgroundColor:
+                      const Color(0xFF10B981).withValues(alpha: 0.08),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                icon: const Icon(Icons.water_drop_rounded, size: 18),
+                label: Text(
+                  activePreset.volumeMl > currentOrAnimMl
+                      ? 'Top-Up Refill (+${activePreset.volumeMl - currentOrAnimMl} mL • Skip Drain)'
+                      : 'Top-Up Refill (${activePreset.volumeChipLabel} • Skip Drain)',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.5,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+                onPressed: () =>
+                    _showRefillVolumeModal(context, isFlushAndRefill: false),
+              ),
+            ),
           ],
+        ],
       ),
     );
   }

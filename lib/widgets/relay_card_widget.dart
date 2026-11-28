@@ -15,7 +15,7 @@ class RelayCardWidget extends StatefulWidget {
   final VoidCallback onTapCard;
 
   const RelayCardWidget({
-    Key? key,
+    super.key,
     required this.channel,
     required this.label,
     required this.isOn,
@@ -26,7 +26,7 @@ class RelayCardWidget extends StatefulWidget {
     required this.onCancelTimer,
     required this.onToggleInching,
     required this.onTapCard,
-  }) : super(key: key);
+  });
 
   @override
   State<RelayCardWidget> createState() => _RelayCardWidgetState();
@@ -61,7 +61,8 @@ class _RelayCardWidgetState extends State<RelayCardWidget> {
   @override
   Widget build(BuildContext context) {
     final hasTimer = widget.timerInfo != null && widget.timerInfo!.active;
-    final isPageInching = widget.inchingInfo != null && widget.inchingInfo!.enabled;
+    final isPageInching =
+        widget.inchingInfo != null && widget.inchingInfo!.enabled;
 
     return GestureDetector(
       onTap: widget.onTapCard,
@@ -109,7 +110,8 @@ class _RelayCardWidgetState extends State<RelayCardWidget> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_ios, size: 12, color: Color(0xFF94A3B8)),
+                      const Icon(Icons.arrow_forward_ios,
+                          size: 12, color: Color(0xFF94A3B8)),
                     ],
                   ),
                 ),
@@ -117,11 +119,14 @@ class _RelayCardWidgetState extends State<RelayCardWidget> {
                   children: [
                     if (isPageInching) ...[
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: const Color(0xFF818CF8).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF818CF8).withValues(alpha: 0.4)),
+                          border: Border.all(
+                              color: const Color(0xFF818CF8)
+                                  .withValues(alpha: 0.4)),
                         ),
                         child: Text(
                           'PULSE ${widget.inchingInfo!.durationSec}s',
@@ -135,7 +140,8 @@ class _RelayCardWidgetState extends State<RelayCardWidget> {
                       const SizedBox(width: 6),
                     ],
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: widget.isOn
                             ? const Color(0xFF10B981).withValues(alpha: 0.2)
@@ -150,7 +156,9 @@ class _RelayCardWidgetState extends State<RelayCardWidget> {
                       child: Text(
                         widget.isOn ? 'ACTIVE' : 'OFF',
                         style: TextStyle(
-                          color: widget.isOn ? const Color(0xFF6EE7B7) : const Color(0xFFFCA5A5),
+                          color: widget.isOn
+                              ? const Color(0xFF6EE7B7)
+                              : const Color(0xFFFCA5A5),
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -170,7 +178,8 @@ class _RelayCardWidgetState extends State<RelayCardWidget> {
                 Expanded(
                   child: Text(
                     _displayLabel,
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                    style:
+                        const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -190,11 +199,13 @@ class _RelayCardWidgetState extends State<RelayCardWidget> {
             if (hasTimer) ...[
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                  border: Border.all(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -202,7 +213,8 @@ class _RelayCardWidgetState extends State<RelayCardWidget> {
                     Expanded(
                       child: Row(
                         children: [
-                          const Icon(Icons.timer, size: 16, color: Color(0xFFFCD34D)),
+                          const Icon(Icons.timer,
+                              size: 16, color: Color(0xFFFCD34D)),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(

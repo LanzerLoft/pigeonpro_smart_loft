@@ -14,14 +14,14 @@ class PumpDetailScreen extends StatefulWidget {
   final Function(String newName) onNameChanged;
 
   const PumpDetailScreen({
-    Key? key,
+    super.key,
     required this.pumpId,
     required this.initialName,
     required this.pumpStatus,
     required this.deviceUrl,
     required this.onRefresh,
     required this.onNameChanged,
-  }) : super(key: key);
+  });
 
   @override
   State<PumpDetailScreen> createState() => _PumpDetailScreenState();
@@ -33,14 +33,16 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
   late double _currentSpeed;
   late bool _isActive;
   TimerInfo? _timerInfo;
-  final TextEditingController _timerSecController = TextEditingController(text: '30');
+  final TextEditingController _timerSecController =
+      TextEditingController(text: '30');
 
   @override
   void initState() {
     super.initState();
     _pumpName = widget.initialName;
     int rawSpeed = widget.pumpStatus?.speed ?? 80;
-    _currentSpeed = (rawSpeed < 10 ? 80 : rawSpeed).toDouble().clamp(10.0, 100.0);
+    _currentSpeed =
+        (rawSpeed < 10 ? 80 : rawSpeed).toDouble().clamp(10.0, 100.0);
     _isActive = widget.pumpStatus?.active ?? false;
     _timerInfo = widget.pumpStatus?.timer;
     _fetchLatestStatus();
@@ -88,43 +90,51 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
   }
 
   Future<void> _renamePumpDialog() async {
-    final TextEditingController nameCtrl = TextEditingController(text: _pumpName);
+    final TextEditingController nameCtrl =
+        TextEditingController(text: _pumpName);
     await showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1E293B),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             'Rename Pump #${widget.pumpId}',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                widget.pumpId == 1 ? 'Channel A (OUT1 / OUT2)' : 'Channel B (OUT3 / OUT4)',
+                widget.pumpId == 1
+                    ? 'Channel A (OUT1 / OUT2)'
+                    : 'Channel B (OUT3 / OUT4)',
                 style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: nameCtrl,
                 autofocus: true,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.bold),
                 decoration: InputDecoration(
                   labelText: 'Pump Display Name',
                   labelStyle: const TextStyle(color: Color(0xFF38BDF8)),
                   filled: true,
                   fillColor: const Color(0xFF0F172A),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(color: Color(0xFF334155)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF38BDF8), width: 1.5),
+                    borderSide:
+                        const BorderSide(color: Color(0xFF38BDF8), width: 1.5),
                   ),
                 ),
               ),
@@ -133,20 +143,24 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: Color(0xFF94A3B8))),
+              child: const Text('Cancel',
+                  style: TextStyle(color: Color(0xFF94A3B8))),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF38BDF8),
                 foregroundColor: const Color(0xFF0F172A),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () async {
                 final newName = nameCtrl.text.trim();
                 if (newName.isNotEmpty) {
                   final navigator = Navigator.of(context);
                   final prefs = await SharedPreferences.getInstance();
-                  final key = widget.pumpId == 1 ? 'custom_pump_1_name' : 'custom_pump_2_name';
+                  final key = widget.pumpId == 1
+                      ? 'custom_pump_1_name'
+                      : 'custom_pump_2_name';
                   await prefs.setString(key, newName);
                   if (mounted) {
                     setState(() => _pumpName = newName);
@@ -155,7 +169,8 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                   navigator.pop();
                 }
               },
-              child: const Text('Save Name', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text('Save Name',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -191,14 +206,16 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
 
     if (widget.pumpId == 1) {
       if (seconds > 0) {
-        await _apiService.setPumpTimer(widget.deviceUrl, seconds, targetState, speed: speed);
+        await _apiService.setPumpTimer(widget.deviceUrl, seconds, targetState,
+            speed: speed);
       } else {
         await _apiService.setPumpTimer(widget.deviceUrl, 0, false);
         await _apiService.setPumpState(widget.deviceUrl, false, speed);
       }
     } else {
       if (seconds > 0) {
-        await _apiService.setPump2Timer(widget.deviceUrl, seconds, targetState, speed: speed);
+        await _apiService.setPump2Timer(widget.deviceUrl, seconds, targetState,
+            speed: speed);
       } else {
         await _apiService.setPump2Timer(widget.deviceUrl, 0, false);
         await _apiService.setPump2State(widget.deviceUrl, false, speed);
@@ -227,7 +244,8 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
         elevation: 0,
         title: Text(
           _pumpName,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
         ),
         actions: [
           IconButton(
@@ -277,7 +295,9 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                         ),
                         child: Icon(
                           Icons.water_drop,
-                          color: isActive ? const Color(0xFF34D399) : const Color(0xFF94A3B8),
+                          color: isActive
+                              ? const Color(0xFF34D399)
+                              : const Color(0xFF94A3B8),
                           size: 32,
                         ),
                       ),
@@ -288,28 +308,39 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                           children: [
                             Text(
                               _pumpName,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               widget.pumpId == 1
                                   ? 'Channel A • OUT1 (+) / OUT2 (-)'
                                   : 'Channel B • OUT3 (+) / OUT4 (-)',
-                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                              style: const TextStyle(
+                                  color: Color(0xFF94A3B8), fontSize: 12),
                             ),
                             const SizedBox(height: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
                                 color: isActive
-                                    ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                                    : const Color(0xFF64748B).withValues(alpha: 0.2),
+                                    ? const Color(0xFF10B981)
+                                        .withValues(alpha: 0.2)
+                                    : const Color(0xFF64748B)
+                                        .withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                isActive ? 'RUNNING @ ${_currentSpeed.round()}% ($pwmValue PWM)' : 'PUMP OFF / IDLE',
+                                isActive
+                                    ? 'RUNNING @ ${_currentSpeed.round()}% ($pwmValue PWM)'
+                                    : 'PUMP OFF / IDLE',
                                 style: TextStyle(
-                                  color: isActive ? const Color(0xFF34D399) : const Color(0xFF94A3B8),
+                                  color: isActive
+                                      ? const Color(0xFF34D399)
+                                      : const Color(0xFF94A3B8),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 11,
                                 ),
@@ -321,14 +352,14 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                       Switch(
                         value: isActive,
                         activeThumbColor: const Color(0xFF10B981),
-                        activeTrackColor: const Color(0xFF10B981).withValues(alpha: 0.4),
+                        activeTrackColor:
+                            const Color(0xFF10B981).withValues(alpha: 0.4),
                         inactiveThumbColor: const Color(0xFF64748B),
                         inactiveTrackColor: const Color(0xFF334155),
                         onChanged: (val) => _updatePumpState(val),
                       ),
                     ],
                   ),
-
                   if (hasActiveTimer) ...[
                     const SizedBox(height: 16),
                     const Divider(color: Color(0xFF334155)),
@@ -338,11 +369,14 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                       decoration: BoxDecoration(
                         color: const Color(0xFF0F172A),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.3)),
+                        border: Border.all(
+                            color:
+                                const Color(0xFF38BDF8).withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.timer_outlined, color: Color(0xFF38BDF8), size: 22),
+                          const Icon(Icons.timer_outlined,
+                              color: Color(0xFF38BDF8), size: 22),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -350,24 +384,33 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                               children: [
                                 const Text(
                                   'Auto-Off Countdown Active',
-                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13),
                                 ),
                                 Text(
                                   'Pump will automatically stop in ${timer.remaining}s',
-                                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                                  style: const TextStyle(
+                                      color: Color(0xFF94A3B8), fontSize: 11),
                                 ),
                               ],
                             ),
                           ),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                              backgroundColor: const Color(0xFFEF4444)
+                                  .withValues(alpha: 0.2),
                               foregroundColor: const Color(0xFFFCA5A5),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
                             ),
                             onPressed: () => _triggerTimer(0, false),
-                            child: const Text('Cancel Timer', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                            child: const Text('Cancel Timer',
+                                style: TextStyle(
+                                    fontSize: 11, fontWeight: FontWeight.bold)),
                           ),
                         ],
                       ),
@@ -399,13 +442,19 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                           SizedBox(width: 8),
                           Text(
                             'Pump Speed Control',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15),
                           ),
                         ],
                       ),
                       Text(
                         '${_currentSpeed.round()}%',
-                        style: const TextStyle(color: Color(0xFF38BDF8), fontWeight: FontWeight.bold, fontSize: 16),
+                        style: const TextStyle(
+                            color: Color(0xFF38BDF8),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16),
                       ),
                     ],
                   ),
@@ -440,11 +489,15 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.hourglass_bottom, color: Color(0xFF10B981), size: 20),
+                      Icon(Icons.hourglass_bottom,
+                          color: Color(0xFF10B981), size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Drinker Auto-Off Duration Timer',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15),
                       ),
                     ],
                   ),
@@ -461,12 +514,15 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                     runSpacing: 8,
                     children: [15, 30, 60, 120, 300].map((sec) {
                       return ChoiceChip(
-                        label: Text('${sec}s ${sec >= 60 ? "(${sec ~/ 60}m)" : ""}'),
+                        label: Text(
+                            '${sec}s ${sec >= 60 ? "(${sec ~/ 60}m)" : ""}'),
                         selected: _timerSecController.text == '$sec',
                         selectedColor: const Color(0xFF10B981),
                         backgroundColor: const Color(0xFF0F172A),
                         labelStyle: TextStyle(
-                          color: _timerSecController.text == '$sec' ? const Color(0xFF0F172A) : Colors.white,
+                          color: _timerSecController.text == '$sec'
+                              ? const Color(0xFF0F172A)
+                              : Colors.white,
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
                         ),
@@ -486,14 +542,17 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                           controller: _timerSecController,
                           keyboardType: TextInputType.number,
                           onChanged: (_) => setState(() {}),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              color: Colors.white, fontWeight: FontWeight.bold),
                           decoration: InputDecoration(
                             labelText: 'Custom Seconds',
-                            labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                            labelStyle:
+                                const TextStyle(color: Color(0xFF94A3B8)),
                             suffixText: 'sec',
                             filled: true,
                             fillColor: const Color(0xFF0F172A),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10)),
                           ),
                         ),
                       ),
@@ -502,13 +561,17 @@ class _PumpDetailScreenState extends State<PumpDetailScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF10B981),
                           foregroundColor: const Color(0xFF0F172A),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 16),
                         ),
                         icon: const Icon(Icons.play_arrow),
-                        label: const Text('Start Timer', style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: const Text('Start Timer',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
                         onPressed: () {
-                          final sec = int.tryParse(_timerSecController.text) ?? 30;
+                          final sec =
+                              int.tryParse(_timerSecController.text) ?? 30;
                           _triggerTimer(sec, false);
                         },
                       ),

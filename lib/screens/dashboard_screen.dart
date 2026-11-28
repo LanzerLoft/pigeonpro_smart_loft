@@ -12,7 +12,7 @@ import 'cctv_screen.dart';
 class DashboardScreen extends StatefulWidget {
   final String? deviceUrl;
 
-  const DashboardScreen({Key? key, this.deviceUrl}) : super(key: key);
+  const DashboardScreen({super.key, this.deviceUrl});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -37,7 +37,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadDeviceUrlAndFetch();
-    _pollingTimer = Timer.periodic(const Duration(seconds: 1), (_) => _fetchStatus());
+    _pollingTimer =
+        Timer.periodic(const Duration(seconds: 1), (_) => _fetchStatus());
   }
 
   @override
@@ -68,7 +69,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _currentDeviceUrl = prefs.getString('active_device_url') ?? Esp8266Service.defaultLocalUrl;
+      _currentDeviceUrl = prefs.getString('active_device_url') ??
+          Esp8266Service.defaultLocalUrl;
     });
     _fetchStatus();
   }
@@ -95,7 +97,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1E293B),
-          title: const Text('Set PigeonPro Board Address', style: TextStyle(color: Colors.white, fontSize: 16)),
+          title: const Text('Set PigeonPro Board Address',
+              style: TextStyle(color: Colors.white, fontSize: 16)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -112,7 +115,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   hintStyle: const TextStyle(color: Color(0xFF64748B)),
                   filled: true,
                   fillColor: const Color(0xFF0F172A),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
               ),
             ],
@@ -120,13 +124,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: Color(0xFF94A3B8))),
+              child: const Text('Cancel',
+                  style: TextStyle(color: Color(0xFF94A3B8))),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF38BDF8)),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF38BDF8)),
               onPressed: () async {
                 var input = ipCtrl.text.trim();
-                if (!input.startsWith('http://') && !input.startsWith('https://')) {
+                if (!input.startsWith('http://') &&
+                    !input.startsWith('https://')) {
                   input = 'http://$input';
                 }
                 final prefs = await SharedPreferences.getInstance();
@@ -138,7 +145,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Navigator.pop(context);
                 _fetchStatus();
               },
-              child: const Text('Save & Connect', style: TextStyle(color: Colors.white)),
+              child: const Text('Save & Connect',
+                  style: TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -170,15 +178,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Row(
                         children: [
                           Icon(
-                            _currentStatus != null ? Icons.wifi : Icons.wifi_off,
-                            color: _currentStatus != null ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                            _currentStatus != null
+                                ? Icons.wifi
+                                : Icons.wifi_off,
+                            color: _currentStatus != null
+                                ? const Color(0xFF10B981)
+                                : const Color(0xFFEF4444),
                             size: 20,
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            _currentStatus != null ? 'ONLINE (${_currentStatus!.ssid})' : 'OFFLINE / SEARCHING',
+                            _currentStatus != null
+                                ? 'ONLINE (${_currentStatus!.ssid})'
+                                : 'OFFLINE / SEARCHING',
                             style: TextStyle(
-                              color: _currentStatus != null ? const Color(0xFF6EE7B7) : const Color(0xFFFCA5A5),
+                              color: _currentStatus != null
+                                  ? const Color(0xFF6EE7B7)
+                                  : const Color(0xFFFCA5A5),
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -191,10 +207,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           children: [
                             Text(
                               'IP: ${_currentStatus?.ip ?? 'N/A'}',
-                              style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 12, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                  color: Color(0xFF38BDF8),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.edit, size: 12, color: Color(0xFF38BDF8)),
+                            const Icon(Icons.edit,
+                                size: 12, color: Color(0xFF38BDF8)),
                           ],
                         ),
                       ),
@@ -204,8 +224,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildInfoItem('RSSI', '${_currentStatus?.rssi ?? 0} dBm'),
-                      _buildInfoItem('Uptime', '${_currentStatus?.uptime ?? 0}s'),
+                      _buildInfoItem(
+                          'RSSI', '${_currentStatus?.rssi ?? 0} dBm'),
+                      _buildInfoItem(
+                          'Uptime', '${_currentStatus?.uptime ?? 0}s'),
                       _buildInfoItem('Mode', _currentStatus?.mode ?? 'N/A'),
                     ],
                   ),
@@ -223,10 +245,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF059669),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     icon: const Icon(Icons.flash_on, color: Colors.white),
-                    label: const Text('Turn All ON', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    label: const Text('Turn All ON',
+                        style: TextStyle(
+                            color: Colors.white, fontWeight: FontWeight.bold)),
                     onPressed: () async {
                       await _apiService.setAllRelays(_currentDeviceUrl, true);
                       _fetchStatus();
@@ -239,10 +264,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFDC2626),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
-                    icon: const Icon(Icons.power_settings_new, color: Colors.white),
-                    label: const Text('Turn All OFF', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    icon: const Icon(Icons.power_settings_new,
+                        color: Colors.white),
+                    label: const Text('Turn All OFF',
+                        style: TextStyle(
+                            color: Colors.white, fontWeight: FontWeight.bold)),
                     onPressed: () async {
                       await _apiService.setAllRelays(_currentDeviceUrl, false);
                       _fetchStatus();
@@ -265,15 +294,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
             else
               ...List.generate(4, (index) {
                 final ch = index + 1;
-                final isOn = (_currentStatus != null && index < _currentStatus!.relays.length)
+                final isOn = (_currentStatus != null &&
+                        index < _currentStatus!.relays.length)
                     ? _currentStatus!.relays[index]
                     : false;
 
-                final timer = (_currentStatus != null && index < _currentStatus!.timers.length)
+                final timer = (_currentStatus != null &&
+                        index < _currentStatus!.timers.length)
                     ? _currentStatus!.timers[index]
                     : null;
 
-                final inching = (_currentStatus != null && index < _currentStatus!.inching.length)
+                final inching = (_currentStatus != null &&
+                        index < _currentStatus!.inching.length)
                     ? _currentStatus!.inching[index]
                     : null;
 
@@ -306,7 +338,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _fetchStatus();
                   },
                   onSetTimer: (sec, target) async {
-                    await _apiService.setTimer(_currentDeviceUrl, ch, sec, target);
+                    await _apiService.setTimer(
+                        _currentDeviceUrl, ch, sec, target);
                     _fetchStatus();
                   },
                   onCancelTimer: () async {
@@ -314,7 +347,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _fetchStatus();
                   },
                   onToggleInching: (enable, dur) async {
-                    await _apiService.setInching(_currentDeviceUrl, ch, enable, dur);
+                    await _apiService.setInching(
+                        _currentDeviceUrl, ch, enable, dur);
                     _fetchStatus();
                   },
                 );
@@ -326,7 +360,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             PumpCardWidget(
               pumpStatus: _currentStatus?.pump,
               onUpdatePump: (state, speed, dir) async {
-                await _apiService.setPumpState(_currentDeviceUrl, state, speed, direction: dir);
+                await _apiService.setPumpState(_currentDeviceUrl, state, speed,
+                    direction: dir);
                 _fetchStatus();
               },
             ),
@@ -348,27 +383,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFF1E293B),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.3)),
+                border: Border.all(
+                    color: const Color(0xFF38BDF8).withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
-                  Expanded(
+                  const Expanded(
                     child: Row(
                       children: [
-                        const Icon(Icons.videocam, color: Color(0xFF38BDF8), size: 28),
-                        const SizedBox(width: 10),
+                        Icon(Icons.videocam,
+                            color: Color(0xFF38BDF8), size: 28),
+                        SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'CCTV IP Cameras',
-                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14),
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
                                 'ONVIF & RTSP Live Video Stream',
-                                style: TextStyle(color: const Color(0xFF94A3B8), fontSize: 11),
+                                style: TextStyle(
+                                    color: Color(0xFF94A3B8), fontSize: 11),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],
@@ -381,15 +422,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF38BDF8),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
-                    icon: const Icon(Icons.play_arrow, color: Colors.white, size: 16),
-                    label: const Text('Open CCTV', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
+                    icon: const Icon(Icons.play_arrow,
+                        color: Colors.white, size: 16),
+                    label: const Text('Open CCTV',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11)),
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const CctvScreen(showAppBar: true)),
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                const CctvScreen(showAppBar: true)),
                       );
                     },
                   ),
@@ -405,9 +455,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildInfoItem(String label, String value) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(color: Color(0xFF64748B), fontSize: 11)),
+        Text(label,
+            style: const TextStyle(color: Color(0xFF64748B), fontSize: 11)),
         const SizedBox(height: 2),
-        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 12)),
       ],
     );
   }

@@ -8,7 +8,7 @@ import '../../services/rfid_auto_clock_service.dart';
 class LiveTrainingClockingScreen extends StatefulWidget {
   final TrainingSessionEntity session;
 
-  const LiveTrainingClockingScreen({Key? key, required this.session}) : super(key: key);
+  const LiveTrainingClockingScreen({super.key, required this.session});
 
   @override
   State<LiveTrainingClockingScreen> createState() => _LiveTrainingClockingScreenState();
